@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import Header from './components/header.jsx';
 import Footer from './components/footer.jsx';
 import SettingsSidebar from './components/SettingsSidebar.jsx';
@@ -8,40 +8,40 @@ import { useAuth } from './context/AuthContext.jsx';
 // Pages
 import LandingPage from './pages/landing.jsx';
 import Login from './pages/login.jsx';
-import Register from './pages/register.jsx';
-import ForgotPassword from './pages/recuperarContraseña.jsx';
-import NearMeHome from './pages/Inicio.jsx';
-import InteractiveMap from './pages/mapa.jsx';
-import AwayFromHomePlanner from './pages/itinerario.jsx';
-import HotelDetail from './pages/infoCards.jsx';
-import Checkout from './pages/pago.jsx';
-import BookingConfirmed from './pages/confirmacionPago.jsx';
-import ResetPassword from './pages/resetContraseña.jsx';
-import Clima from './pages/Clima.jsx';
-import ZonasRiesgo from './pages/ZonasRiesgo.jsx';
+const Register = lazy(() => import('./pages/register.jsx'));
+const ForgotPassword = lazy(() => import('./pages/recuperarContraseña.jsx'));
+const NearMeHome = lazy(() => import('./pages/Inicio.jsx'));
+const InteractiveMap = lazy(() => import('./pages/mapa.jsx'));
+const AwayFromHomePlanner = lazy(() => import('./pages/itinerario.jsx'));
+const HotelDetail = lazy(() => import('./pages/infoCards.jsx'));
+const Checkout = lazy(() => import('./pages/pago.jsx'));
+const BookingConfirmed = lazy(() => import('./pages/confirmacionPago.jsx'));
+const ResetPassword = lazy(() => import('./pages/resetContraseña.jsx'));
+const Clima = lazy(() => import('./pages/Clima.jsx'));
+const ZonasRiesgo = lazy(() => import('./pages/ZonasRiesgo.jsx'));
 
 //Admin Pages
-import AdminDashboard from './pages/Admin/dashboard.jsx';
-import AdminInventario from './pages/Admin/inventario.jsx';
-import AdminPagos from './pages/Admin/pagosAdmin.jsx';
-import AdminHoteles from './pages/Admin/registroHotel.jsx';
-import AdminTransporte from './pages/Admin/registroTransporte.jsx';
-import AdminResenas from './pages/Admin/resenas.jsx';
-import AdminUsuarios from './pages/Admin/usuarios.jsx';
-import AdminPerfil from './pages/Admin/adminPerfil.jsx';
-import ConfiguracionesAdmin from './pages/Admin/configuracionesAdmin.jsx';
+const AdminDashboard = lazy(() => import('./pages/Admin/dashboard.jsx'));
+const AdminInventario = lazy(() => import('./pages/Admin/inventario.jsx'));
+const AdminPagos = lazy(() => import('./pages/Admin/pagosAdmin.jsx'));
+const AdminHoteles = lazy(() => import('./pages/Admin/registroHotel.jsx'));
+const AdminTransporte = lazy(() => import('./pages/Admin/registroTransporte.jsx'));
+const AdminResenas = lazy(() => import('./pages/Admin/resenas.jsx'));
+const AdminUsuarios = lazy(() => import('./pages/Admin/usuarios.jsx'));
+const AdminPerfil = lazy(() => import('./pages/Admin/adminPerfil.jsx'));
+const ConfiguracionesAdmin = lazy(() => import('./pages/Admin/configuracionesAdmin.jsx'));
 // NOTA: verifica el nombre real de este archivo — "notificacionesafmin.jsx" parece un typo
 // de "notificacionesAdmin.jsx". Si el archivo en disco tiene otro nombre, el build va a fallar.
-import NotificacionesAdmin from './pages/Admin/notificacionesafmin.jsx';
+const NotificacionesAdmin = lazy(() => import('./pages/Admin/notificacionesafmin.jsx'));
 
 
 // Settings sub-pages
-import UserProfile from './pages/perfil.jsx';
-import PrivacySecurity from './pages/seguridad.jsx';
-import UserNotifications from './pages/notificaciones.jsx';
-import SavedTrips from './pages/favoritos.jsx';
-import PaymentsBilling from './pages/historialPagos.jsx';
-import AccountSettings from './pages/privacidad.jsx';
+const UserProfile = lazy(() => import('./pages/perfil.jsx'));
+const PrivacySecurity = lazy(() => import('./pages/seguridad.jsx'));
+const UserNotifications = lazy(() => import('./pages/notificaciones.jsx'));
+const SavedTrips = lazy(() => import('./pages/favoritos.jsx'));
+const PaymentsBilling = lazy(() => import('./pages/historialPagos.jsx'));
+const AccountSettings = lazy(() => import('./pages/privacidad.jsx'));
 
 // Páginas cuyo currentPage corresponde a una vista de Admin.
 // AdminLayout ya trae su propio header/nav, así que estas páginas
@@ -58,6 +58,16 @@ const ADMIN_PAGES = [
   'admin-resenas',
   'admin-usuarios'
 ];
+
+// Fallback mientras se descarga el chunk de una ruta (code splitting).
+function PageFallback() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-live="polite">
+      <span className="material-symbols-outlined animate-spin text-primary text-4xl" aria-hidden="true">progress_activity</span>
+      <span className="sr-only">Cargando…</span>
+    </div>
+  );
+}
 
 const PAYMENT_RESULT_KEY = 'travexperience_payment_result';
 
@@ -295,7 +305,7 @@ function Home() {
   if (isAdminPage) {
     return (
       <div key={currentPage} className="animate-page-in">
-        {renderPage()}
+        <Suspense fallback={<PageFallback />}>{renderPage()}</Suspense>
       </div>
     );
   }
@@ -314,7 +324,7 @@ function Home() {
       
       <div className="flex-grow">
         <div key={currentPage} className="animate-page-in">
-          {renderPage()}
+          <Suspense fallback={<PageFallback />}>{renderPage()}</Suspense>
         </div>
       </div>
 

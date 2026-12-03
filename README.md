@@ -1,5 +1,22 @@
 # FrontEnd TraveXperience
 
+## Puesta en marcha
+```bash
+npm install
+cp .env.example .env     # completa tus claves (el .env no se versiona)
+npm run dev              # desarrollo
+npm test                 # pruebas (Vitest)
+npm run build && npm run preview   # PWA de producción (el Service Worker solo corre en build)
+```
+
+## PWA
+- **Service Worker propio** (`src/sw.js`): precaché del App Shell, CacheFirst / NetworkFirst / StaleWhileRevalidate, **Background Sync** para favoritos y **Web Push**.
+- **Instalable**: manifest con iconos (incl. maskable), `theme_color`, accesos directos (Mapa, Clima, Itinerario).
+- **Code splitting** por ruta (bundle inicial ~324 KB).
+- Documentación: `docs/ARCHITECTURE.md` · `docs/TEST_PLAN.md`.
+- Push: define `VITE_VAPID_PUBLIC_KEY` y el endpoint `POST /notifications/push-subscription` en el backend.
+
+
 ## Clima, riesgos y soporte offline
 
 El frontend consume las condiciones actuales mediante `GET /weather?lat=&lng=`. La respuesta debe incluir `data.weather` con `temperature`, `description`, `icon`, `rainProbability` y, opcionalmente, `humidity`, `feelsLike`, `fog`, `alerts`, `observedAt` y `cached`.

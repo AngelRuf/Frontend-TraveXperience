@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 export default function PWAStatus() {
   const [installEvent, setInstallEvent] = useState(null);
   const [dismissed, setDismissed] = useState(false);
+  const [synced, setSynced] = useState(0);
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
 
   useEffect(() => {
@@ -19,11 +20,21 @@ export default function PWAStatus() {
     const goOnline = () => setOnline(true);
     const goOffline = () => setOnline(false);
 
+    // El Service Worker avisa cuando reenvió cambios hechos sin conexión (Background Sync).
+    const onSwMessage = (e) => {
+      if (e.data?.type === 'SYNC_REPLAYED') {
+        setSynced(e.data.count || 1);
+        setTimeout(() => setSynced(0), 4000);
+      }
+    };
+    navigator.serviceWorker?.addEventListener('message', onSwMessage);
+
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onInstalled);
     window.addEventListener('online', goOnline);
     window.addEventListener('offline', goOffline);
     return () => {
+      navigator.serviceWorker?.removeEventListener('message', onSwMessage);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onInstalled);
       window.removeEventListener('online', goOnline);
@@ -44,6 +55,13 @@ export default function PWAStatus() {
         <div className="fixed top-0 inset-x-0 z-[3000] flex items-center justify-center gap-2 bg-black/85 text-white text-xs font-bold py-2 backdrop-blur-md">
           <span className="material-symbols-outlined text-[16px] text-yellow-400">cloud_off</span>
           Sin conexión — mostrando lo último que guardamos
+        </div>
+      )}
+
+      {synced > 0 && (
+        <div role="status" className="fixed top-3 left-1/2 -translate-x-1/2 z-[3000] flex items-center gap-2 rounded-xl bg-black/85 text-white text-xs font-bold px-4 py-2 backdrop-blur-md">
+          <span className="material-symbols-outlined text-[16px] text-green-400">cloud_done</span>
+          {synced === 1 ? 'Se sincronizó 1 cambio pendiente' : `Se sincronizaron ${synced} cambios pendientes`}
         </div>
       )}
 

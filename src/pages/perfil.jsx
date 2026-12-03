@@ -145,6 +145,7 @@ function UserProfile({ onNavigate, isSettingsTab = false }) {
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   const avatarInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [avatarError, setAvatarError] = useState('');
@@ -373,6 +374,17 @@ function UserProfile({ onNavigate, isSettingsTab = false }) {
                 onChange={handleAvatarChange}
               />
             </div>
+            {/* Cámara del dispositivo (en móvil abre la cámara frontal; en escritorio, el selector de archivos) */}
+            <input ref={cameraInputRef} type="file" accept="image/*" capture="user" className="hidden" onChange={handleAvatarChange} />
+            <button
+              type="button"
+              onClick={() => cameraInputRef.current?.click()}
+              disabled={avatarUploading}
+              className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold text-on-surface-variant hover:text-yellow-500 bg-transparent border-none cursor-pointer disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-[16px]">photo_camera</span>
+              Tomar foto
+            </button>
             {avatarError && <p className="text-xs font-bold text-error mb-3">{avatarError}</p>}
             <h3 className="text-xl font-bold text-on-surface mb-1">{formData.fullName || 'Viajero Anónimo'}</h3>
             <p className="text-xs font-bold text-on-surface-variant/60 uppercase tracking-widest">

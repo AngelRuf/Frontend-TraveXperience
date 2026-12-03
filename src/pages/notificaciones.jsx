@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Header from '../components/header';
 import Footer from '../components/footer';
 import { useNotifications } from '../context/NotificationContext.jsx';
+import { isPushSupported, isPushConfigured, getCurrentSubscription, enablePush, disablePush } from '../services/pushService.js';
 
 // Componente Toggle Moderno (reutilizado del estilo SaaS premium)
 function Toggle({ checked, onChange, disabled = false }) {
@@ -25,7 +26,34 @@ function Toggle({ checked, onChange, disabled = false }) {
 
 function UserNotifications({ onNavigate, isSettingsTab = false }) {
   const [emailAlerts, setEmailAlerts] = useState(true);
-  const [pushAlerts, setPushAlerts] = useState(true);
+  const [pushAlerts, setPushAlerts] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushError, setPushError] = useState('');
+  const pushAvailable = isPushSupported() && isPushConfigured();
+
+  // El interruptor refleja la suscripción real del navegador, no un estado decorativo.
+  useEffect(() => {
+    if (!pushAvailable) return;
+    getCurrentSubscription().then((sub) => setPushAlerts(Boolean(sub))).catch(() => {});
+  }, [pushAvailable]);
+
+  const togglePush = async () => {
+    setPushBusy(true);
+    setPushError('');
+    try {
+      if (pushAlerts) {
+        await disablePush();
+        setPushAlerts(false);
+      } else {
+        await enablePush();
+        setPushAlerts(true);
+      }
+    } catch (err) {
+      setPushError(err?.message || 'No se pudo cambiar la suscripción.');
+    } finally {
+      setPushBusy(false);
+    }
+  };
   const [smsAlerts, setSmsAlerts] = useState(false);
 
   const { notifications, markAllAsRead, clearNotification } = useNotifications();
@@ -188,7 +216,11 @@ function UserNotifications({ onNavigate, isSettingsTab = false }) {
                   <p className="text-[11px] text-on-surface-variant leading-relaxed">Actualizaciones de gastos y chats de grupo.</p>
                 </div>
               </div>
-              <Toggle checked={pushAlerts} onChange={() => setPushAlerts(!pushAlerts)} />
+              <div className="flex flex-col items-end gap-1">
+                <Toggle checked={pushAlerts} onChange={togglePush} disabled={!pushAvailable || pushBusy} />
+                {!pushAvailable && <span className="text-[10px] text-on-surface-variant">No disponible en este navegador o sin configurar</span>}
+                {pushError && <span className="text-[10px] text-error font-bold">{pushError}</span>}
+              </div>
             </label>
 
             <div className="w-full h-px bg-outline-variant/20 my-1" />

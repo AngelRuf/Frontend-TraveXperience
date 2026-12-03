@@ -16,6 +16,7 @@
  * -----------------------------------------------------------------------
  */
 
+import { idbGet, idbSet } from '../lib/idb.js';
 import { formatDistance, haversineDistance } from '../utils/geo.js';
 
 const PHOTON_URL = 'https://photon.komoot.io/api/';
@@ -193,11 +194,20 @@ function cacheKey(lat, lng, radius) {
   return `${CACHE_PREFIX}${lat.toFixed(2)},${lng.toFixed(2)},${radius}`;
 }
 
-function readCache(key, { allowStale = false } = {}) {
+async function readCache(key, { allowStale = false } = {}) {
   try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    const { savedAt, elements } = JSON.parse(raw);
+    let entry = await idbGet(key);
+    if (!entry) {
+      // Migración: lo que versiones anteriores guardaron en localStorage.
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        entry = JSON.parse(raw);
+        await idbSet(key, entry);
+        localStorage.removeItem(key);
+      }
+    }
+    if (!entry) return null;
+    const { savedAt, elements } = entry;
     if (!allowStale && Date.now() - savedAt > CACHE_TTL_MS) return null;
     return elements;
   } catch {
@@ -205,12 +215,9 @@ function readCache(key, { allowStale = false } = {}) {
   }
 }
 
-function writeCache(key, elements) {
-  try {
-    localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), elements }));
-  } catch {
-    /* almacenamiento lleno o bloqueado: no pasa nada */
-  }
+async function writeCache(key, elements) {
+  // IndexedDB no tiene el límite de ~5 MB de localStorage (los resultados de Overpass pueden ser grandes).
+  await idbSet(key, { savedAt: Date.now(), elements });
 }
 
 async function fetchOverpass(query, signal) {
@@ -239,14 +246,14 @@ export async function getTouristPlaces({ lat, lng, radius = OSM_RADIUS_METERS, s
   if (lat == null || lng == null) return [];
   const key = cacheKey(lat, lng, radius);
 
-  let elements = readCache(key);
+  let elements = await readCache(key);
   if (!elements) {
     try {
       elements = await fetchOverpass(buildQuery(lat, lng, radius), signal);
-      writeCache(key, elements);
+      await writeCache(key, elements);
     } catch (err) {
       if (err?.name === 'AbortError') throw err;
-      elements = readCache(key, { allowStale: true }); // sin red: usa lo último guardado
+      elements = await readCache(key, { allowStale: true }); // sin red: usa lo último guardado
       if (!elements) throw err;
     }
   }

@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import 'leaflet/dist/leaflet.css'; // empaquetado (se precachea; antes venía de unpkg y bloqueaba el render)
 import './index.css';
 import { BrowserRouter } from 'react-router-dom';
 import Home from './Home.jsx';

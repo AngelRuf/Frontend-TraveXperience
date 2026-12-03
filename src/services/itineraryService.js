@@ -74,7 +74,8 @@ function readTrips(userId) {
   } catch {
     /* sin viaje legado válido: arrancamos con uno nuevo */
   }
-  return [emptyTrip()];
+  // Se persiste el viaje por defecto: si no, cada lectura generaba un id distinto.
+  return writeTrips(userId, [emptyTrip()]);
 }
 
 function writeTrips(userId, trips) {

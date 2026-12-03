@@ -14,7 +14,10 @@
  * -----------------------------------------------------------------------
  */
 
-export const BASE_URL = import.meta.env.VITE_API_URL || 'http://10.247.110.6:4000/api/v1';
+// En producción nunca se cae a una IP local ni a http: el respaldo es el backend público por HTTPS.
+export const BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? 'http://localhost:4000/api/v1' : 'https://backend-travexperience-1.onrender.com/api/v1');
 
 // El backend sirve archivos subidos (avatar, fotos de lugares/hoteles) como
 // rutas relativas tipo "/uploads/profiles/avatar-123.jpg" — servidas en la
