@@ -81,7 +81,7 @@ function Footer() {
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-6">
               <img
-                src="/src/assets/logo_transparente.png"
+                src="/logo_transparente.png"
                 alt="TraveXperience"
                 className="h-12 w-12 object-contain"
               />
