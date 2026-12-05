@@ -328,10 +328,10 @@ function InteractiveMap({ onNavigate }) {
     <div className="min-h-screen bg-surface text-on-surface font-sans flex flex-col">
 
       {/* Container principal del mapa (ocupa el resto de la pantalla debajo del header) */}
-      <div className="flex h-[calc(100vh-5rem)] pt-20 overflow-hidden relative">
+      <div className="flex h-screen shrink-0 pt-24 overflow-hidden relative">
 
         {/* ── Left Sidebar (Glassmorphism) ── */}
-        <aside className="w-80 lg:w-[400px] bg-surface/90 dark:bg-surface-container-lowest/80 backdrop-blur-3xl border-r border-outline-variant/30 flex flex-col shadow-[4px_0_30px_rgba(0,0,0,0.1)] z-[1000] flex-shrink-0 relative">
+        <aside className="w-80 lg:w-[400px] min-h-0 overflow-y-auto no-scrollbar bg-surface/90 dark:bg-surface-container-lowest/80 backdrop-blur-3xl border-r border-outline-variant/30 flex flex-col shadow-[4px_0_30px_rgba(0,0,0,0.1)] z-[1000] flex-shrink-0 relative">
           
           {/* Sidebar Header */}
           <div className="p-6 border-b border-outline-variant/20 relative overflow-hidden">
@@ -421,7 +421,7 @@ function InteractiveMap({ onNavigate }) {
           </div>
 
           {/* Place list */}
-          <div className="flex-1 overflow-y-auto no-scrollbar px-6 pb-6 space-y-4 relative z-0">
+          <div className="flex-none px-6 pb-6 space-y-4 relative z-0">
             {status === 'loading' &&
               Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="rounded-3xl overflow-hidden border border-outline-variant/30 animate-pulse bg-surface-container-lowest/50">
