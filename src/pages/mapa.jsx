@@ -325,7 +325,7 @@ function InteractiveMap({ onNavigate }) {
   const center = coords ? [coords.lat, coords.lng] : [DEFAULT_COORDS.lat, DEFAULT_COORDS.lng];
 
   return (
-    <div className="min-h-screen bg-surface text-on-surface font-sans flex flex-col overflow-hidden">
+    <div className="min-h-screen bg-surface text-on-surface font-sans flex flex-col">
 
       {/* Container principal del mapa (ocupa el resto de la pantalla debajo del header) */}
       <div className="flex h-[calc(100vh-5rem)] pt-20 overflow-hidden relative">

@@ -9,6 +9,7 @@ import * as aiService from '../services/aiService';
 import AddToItineraryModal from '../components/AddToItineraryModal.jsx';
 import Toast from '../components/Toast.jsx';
 import useScrollToTopOnOpen from '../hooks/useScrollToTopOnOpen.js';
+import { haversineDistance } from '../utils/geo.js';
 
 const BENTO_SIZES = ['col-span-2 row-span-1', 'col-span-1 row-span-1', 'col-span-1 row-span-1'];
 
@@ -139,7 +140,14 @@ function AwayFromHomePlanner({ onNavigate }) {
     let cancelled = false;
     setDestStatus('loading');
     getCurrentPosition()
-      .then(({ lat, lng }) => getNearbyPlaces({ lat, lng, category: activeFilter }))
+      .then(({ lat, lng }) =>
+        getNearbyPlaces({ lat, lng, category: activeFilter, radius: 15000, limit: 12 }).then((places) =>
+          places.sort((first, second) =>
+            (haversineDistance(lat, lng, first.lat, first.lng) ?? Infinity) -
+            (haversineDistance(lat, lng, second.lat, second.lng) ?? Infinity)
+          )
+        )
+      )
       .then((data) => {
         if (cancelled) return;
         setDestinations(data);

@@ -40,99 +40,86 @@ function Header({ isLoggedIn = false, onNavigate, currentPage = 'landing', curre
 
   return (
     <header className="fixed top-0 w-full bg-[#0F1B2D]/95 dark:bg-black/80 backdrop-blur-2xl border-b border-white/10 z-50 transition-colors duration-500">
-      <div className="flex justify-between items-center max-w-[1280px] mx-auto px-6 md:px-16 h-24">
+      <div className="flex justify-between items-center max-w-[1280px] mx-auto px-3 sm:px-6 md:px-16 h-24">
         
         {/* Logo & Navigation */}
-        <div className="flex items-center gap-10">
+        <div className="flex items-center gap-3 md:gap-10">
           <span 
             onClick={handleLogoClick}
-            className="flex items-center gap-3 cursor-pointer selection:bg-transparent"
+            className="flex items-center gap-2 cursor-pointer selection:bg-transparent"
           >
             <img 
               src="/logo_transparente.png"
               alt="TraveXperience" 
-              className="h-12 w-12 object-contain"
+              className="h-10 w-10 md:h-12 md:w-12 object-contain"
             />
-            <span className="font-display-lg text-2xl font-black text-white tracking-tighter">
+            <span className="hidden sm:inline font-display-lg text-xl md:text-2xl font-black text-white tracking-tighter">
               TraveXperience
             </span>
           </span>
           
-          <nav className="hidden lg:flex items-center gap-2">
-            {isLoggedIn && (
-              <>
-                <a 
-                  onClick={(e) => handleNavClick(e, 'inicio')}
-                  className={getNavClasses(currentPage === 'inicio')} 
-                  href="#explore"
-                >
-                  Explorar
-                </a>
-                <a 
-                  onClick={(e) => handleNavClick(e, 'mapa')}
-                  className={getNavClasses(currentPage === 'mapa')} 
-                  href="#mapa"
-                >
-                  Mapa 
-                </a>
-                <a 
-                  onClick={(e) => handleNavClick(e, 'itinerario')}
-                  className={getNavClasses(currentPage === 'itinerario')} 
-                  href="#itinerario"
-                >
-                  Mis viajes
-                </a>
-                <a 
-                  onClick={(e) => handleNavClick(e, 'settings', { tab: 'Favorites' })}
-                  className={getNavClasses(currentPage === 'settings' && currentTab === 'Favorites')} 
-                  href="#favorites"
-                >
-                  Favoritos
-                </a>
-              </>
-            )}
-            <a
-              onClick={(e) => handleNavClick(e, 'clima')}
-              className={getNavClasses(currentPage === 'clima')}
-              href="#clima"
-            >
-              Clima
-            </a>
-            <a
-              onClick={(e) => handleNavClick(e, 'zonas-riesgo')}
-              className={getNavClasses(currentPage === 'zonas-riesgo')}
-              href="#zonas-riesgo"
-            >
-              Riesgos
-            </a>
-          </nav>
+          {isLoggedIn && (
+            <nav className="hidden lg:flex items-center gap-2">
+              <a
+                onClick={(e) => handleNavClick(e, 'inicio')}
+                className={getNavClasses(currentPage === 'inicio')}
+                href="#explore"
+              >
+                Explorar
+              </a>
+              <a
+                onClick={(e) => handleNavClick(e, 'mapa')}
+                className={getNavClasses(currentPage === 'mapa')}
+                href="#mapa"
+              >
+                Mapa
+              </a>
+              <a
+                onClick={(e) => handleNavClick(e, 'itinerario')}
+                className={getNavClasses(currentPage === 'itinerario')}
+                href="#itinerario"
+              >
+                Mis viajes
+              </a>
+              <a
+                onClick={(e) => handleNavClick(e, 'settings', { tab: 'Favorites' })}
+                className={getNavClasses(currentPage === 'settings' && currentTab === 'Favorites')}
+                href="#favorites"
+              >
+                Favoritos
+              </a>
+              <a
+                onClick={(e) => handleNavClick(e, 'clima')}
+                className={getNavClasses(currentPage === 'clima')}
+                href="#clima"
+              >
+                Clima
+              </a>
+              <a
+                onClick={(e) => handleNavClick(e, 'zonas-riesgo')}
+                className={getNavClasses(currentPage === 'zonas-riesgo')}
+                href="#zonas-riesgo"
+              >
+                Riesgos
+              </a>
+            </nav>
+          )}
         </div>
 
         {/* CTA or Utility Buttons */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-1 sm:gap-4">
           {!isLoggedIn ? (
             <>
-              {/* Botón Tema Oscuro / Claro */}
-              <button 
-                onClick={toggleTheme}
-                className={getIconBtnClasses(false)}
-                title={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-              >
-                <span className="material-symbols-outlined text-[20px]">
-                  {isDark ? 'light_mode' : 'dark_mode'}
-                </span>
-              </button>
-
               <button 
                 onClick={() => onNavigate('login')}
-                className="hidden md:block text-[11px] font-black uppercase tracking-[2px] text-white/70 hover:text-white transition-all bg-transparent border-none cursor-pointer px-4 py-2 hover:bg-white/10 rounded-full"
+                className="text-[9px] sm:text-[11px] font-black uppercase tracking-[1px] sm:tracking-[2px] text-white/70 hover:text-white transition-all bg-transparent border-none cursor-pointer px-2 sm:px-4 py-2 hover:bg-white/10 rounded-full"
               >
                 Iniciar sesión
               </button>
               
               <button 
                 onClick={() => onNavigate('register')}
-                className="bg-[#F4B400] text-[#0F1B2D] text-[11px] font-black uppercase tracking-[2px] border-none cursor-pointer px-8 py-3.5 rounded-full hover:scale-105 shadow-[0_8px_20px_rgba(244,180,0,0.3)] active:scale-95 transition-all"
+                className="bg-[#F4B400] text-[#0F1B2D] text-[9px] sm:text-[11px] font-black uppercase tracking-[1px] sm:tracking-[2px] border-none cursor-pointer px-3 sm:px-8 py-3.5 rounded-full hover:scale-105 shadow-[0_8px_20px_rgba(244,180,0,0.3)] active:scale-95 transition-all"
               >
                 Comenzar
               </button>
