@@ -43,23 +43,23 @@ function Header({ isLoggedIn = false, onNavigate, currentPage = 'landing', curre
       <div className="flex justify-between items-center max-w-[1280px] mx-auto px-3 sm:px-6 md:px-16 h-24">
         
         {/* Logo & Navigation */}
-        <div className="flex items-center gap-3 md:gap-10">
+        <div className="flex min-w-0 items-center gap-3 xl:gap-6">
           <span 
             onClick={handleLogoClick}
-            className="flex items-center gap-2 cursor-pointer selection:bg-transparent"
+            className="flex shrink-0 items-center gap-2 cursor-pointer selection:bg-transparent"
           >
             <img 
               src="/LogoTrave.png"
               alt="TraveXperience" 
               className="h-10 w-10 md:h-12 md:w-12 object-contain"
             />
-            <span className="hidden sm:inline font-display-lg text-xl md:text-2xl font-black text-white tracking-tighter">
-              TX
+            <span className="hidden sm:inline whitespace-nowrap font-display-lg text-base md:text-lg font-black text-white tracking-tighter">
+              TraveXperience
             </span>
           </span>
           
           {isLoggedIn && (
-            <nav className="hidden lg:flex items-center gap-2">
+            <nav className="hidden xl:flex items-center gap-2">
               <a
                 onClick={(e) => handleNavClick(e, 'inicio')}
                 className={getNavClasses(currentPage === 'inicio')}
