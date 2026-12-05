@@ -39,7 +39,7 @@ function Header({ isLoggedIn = false, onNavigate, currentPage = 'landing', curre
   `;
 
   return (
-    <header className="fixed top-0 w-full bg-[#0F1B2D]/95 dark:bg-black/80 backdrop-blur-2xl border-b border-white/10 z-50 transition-colors duration-500">
+    <header className="fixed top-0 w-full h-24 bg-[#0F1B2D]/95 dark:bg-black/80 backdrop-blur-2xl border-b border-white/10 z-50 transition-colors duration-500">
       <div className="flex justify-between items-center max-w-[1280px] mx-auto px-3 sm:px-6 md:px-16 h-24">
         
         {/* Logo & Navigation */}

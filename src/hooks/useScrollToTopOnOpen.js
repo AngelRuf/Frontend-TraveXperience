@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { lockBodyScroll } from './modalScrollLock.js';
 
 /**
  * Antes, si el usuario abría un modal (agregar, editar, confirmar borrado, etc.)
@@ -18,16 +19,6 @@ export default function useScrollToTopOnOpen(isOpen) {
     if (!isOpen) return undefined;
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    if (typeof document === 'undefined') return undefined;
-    if (!window.__openModalCount) window.__openModalCount = 0;
-    window.__openModalCount += 1;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.__openModalCount = Math.max(0, (window.__openModalCount || 1) - 1);
-      if (!window.__openModalCount) {
-        document.body.style.overflow = prevOverflow || '';
-      }
-    };
+    return lockBodyScroll();
   }, [isOpen]);
 }

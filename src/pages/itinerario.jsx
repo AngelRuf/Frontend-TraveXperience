@@ -194,17 +194,8 @@ function AwayFromHomePlanner({ onNavigate }) {
 
   const [eventModalTarget, setEventModalTarget] = useState(null);
 
-  // El bloqueo de scroll del body y el "subir al tope" para CADA modal de esta
-  // página lo maneja únicamente useScrollToTopOnOpen (ver más abajo, junto a
-  // las otras llamadas al hook). Antes existía aquí un segundo mecanismo que
-  // hacía exactamente lo mismo sobre el mismo window.__openModalCount, y las
-  // dos implementaciones se pisaban entre sí: cada apertura de modal sumaba +2
-  // al contador global en vez de +1, así que en ciertas secuencias de abrir/
-  // cerrar el contador nunca volvía a 0 y document.body.style.overflow se
-  // quedaba en 'hidden' para siempre — afectando el scroll de TODA la app,
-  // no solo de esta página, porque el <body> nunca se recarga en la SPA.
-  // No lo reintroduzcas aquí; si un modal nuevo necesita este comportamiento,
-  // agrégale su propia llamada a useScrollToTopOnOpen(isOpenDeEseModal).
+  // El modal para agregar una actividad ya gestiona su propio bloqueo y scroll.
+  // No dupliques aquí useScrollToTopOnOpen para eventModalTarget.
 
   const handleAddEventToActiveDay = (place) => {
     setEventModalTarget(place);
@@ -301,8 +292,6 @@ function AwayFromHomePlanner({ onNavigate }) {
   useScrollToTopOnOpen(showNewTripModal);
   useScrollToTopOnOpen(showAddDayModal);
   useScrollToTopOnOpen(showTripMetaEditor);
-  useScrollToTopOnOpen(!!eventModalTarget);
-
   // Refs a los contenedores de cada modal (el div fixed/overflow-y-auto).
   // Estos son los que realmente tienen el scroll interno que se queda "hasta abajo".
   const newTripModalRef = useRef(null);
@@ -318,7 +307,7 @@ function AwayFromHomePlanner({ onNavigate }) {
     <div className="min-h-screen bg-background text-on-background font-sans flex flex-col relative">
 
       {/* ── Page Hero ── */}
-      <section className="relative pt-24 pb-12 px-4 md:px-16 overflow-hidden bg-surface-container-lowest border-b border-outline-variant/20">
+      <section className="relative pt-28 pb-12 px-4 md:px-16 overflow-hidden bg-surface-container-lowest border-b border-outline-variant/20">
         <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-yellow-500/10 blur-[100px] pointer-events-none -translate-y-1/2 translate-x-1/3" />
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-blue-500/5 blur-[80px] pointer-events-none translate-y-1/3 -translate-x-1/3" />
 
@@ -676,7 +665,7 @@ function AwayFromHomePlanner({ onNavigate }) {
       <Modal
         isOpen={showAddDayModal}
         containerRef={addDayModalRef}
-        className="fixed inset-0 z-[100] flex items-start justify-center p-4 pt-20 bg-black/70 backdrop-blur-sm animate-fade-in overflow-y-auto"
+        className="fixed inset-0 z-[100] flex items-start justify-center p-4 pt-24 bg-black/70 backdrop-blur-sm animate-fade-in overflow-y-auto"
       >
         <div className="bg-surface border border-outline-variant/30 rounded-3xl w-full max-w-sm p-8 relative shadow-2xl animate-scale-in mt-12 md:mt-20 max-h-[calc(100vh-8rem)] overflow-y-auto">
           <button onClick={() => setShowAddDayModal(false)} className="absolute top-5 right-5 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer border-none">
@@ -712,7 +701,7 @@ function AwayFromHomePlanner({ onNavigate }) {
       <Modal
         isOpen={showTripMetaEditor}
         containerRef={tripMetaModalRef}
-        className="fixed inset-0 z-[100] flex items-start justify-center p-4 pt-20 bg-black/70 backdrop-blur-sm animate-fade-in overflow-y-auto"
+        className="fixed inset-0 z-[100] flex items-start justify-center p-4 pt-24 bg-black/70 backdrop-blur-sm animate-fade-in overflow-y-auto"
       >
         <div className="bg-surface border border-outline-variant/30 rounded-3xl w-full max-w-md p-6 md:p-8 relative shadow-2xl animate-scale-in mt-12 md:mt-20 max-h-[calc(100vh-8rem)] overflow-y-auto">
             <button onClick={() => setShowTripMetaEditor(false)} className="absolute top-5 right-5 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer border-none">
