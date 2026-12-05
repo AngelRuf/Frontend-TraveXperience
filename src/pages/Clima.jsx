@@ -103,7 +103,11 @@ function Clima() {
                 <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <WeatherMetric label="Probabilidad de lluvia" value={weather.rainProbability == null ? 'Sin dato' : `${weather.rainProbability}%`} icon="rainy" />
                   <WeatherMetric label="Humedad" value={weather.humidity == null ? 'Sin dato' : `${weather.humidity}%`} icon="humidity_percentage" />
-                  <WeatherMetric label="Neblina" value={weather.fog ? 'Reportada' : 'Sin reporte'} icon="foggy" />
+                  <WeatherMetric
+                    label="Neblina"
+                    value={weather.fog === true ? 'Reportada' : weather.fog === false ? 'No detectada' : 'Sin reporte'}
+                    icon="foggy"
+                  />
                 </div>
                 {weather.cached && (
                   <p className="mt-4 text-xs font-semibold text-on-surface-variant">

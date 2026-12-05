@@ -49,14 +49,20 @@ function mapWeatherData(response, cityFallback = null) {
   if (temperature === undefined || temperature === null || Number.isNaN(Number(temperature))) {
     return null;
   }
+  const description = raw.description ?? raw.descripcion ?? raw.weather_description ?? '';
+  const rawIcon = raw.icon ?? raw.icono;
+  const reportedFog = raw.fog ?? raw.foggy;
+  const fogFromCondition =
+    /^50/.test(String(rawIcon || '')) || /neblina|niebla|fog|mist|haze/i.test(description);
+
   return {
     temperature: Math.round(Number(temperature)),
     feelsLike: raw.feelsLike ?? raw.feels_like ?? null,
-    description: raw.description ?? raw.descripcion ?? raw.weather_description ?? '',
-    icon: resolveMaterialIcon(raw.icon ?? raw.icono),
+    description,
+    icon: resolveMaterialIcon(rawIcon),
     humidity: raw.humidity ?? raw.humedad ?? null,
     rainProbability: raw.rainProbability ?? raw.precipitationProbability ?? raw.pop ?? null,
-    fog: raw.fog ?? raw.foggy ?? /neblina|niebla|fog/i.test(raw.description ?? raw.descripcion ?? ''),
+    fog: typeof reportedFog === 'boolean' ? reportedFog : fogFromCondition ? true : null,
     observedAt: raw.observedAt ?? raw.updatedAt ?? null,
     cached: raw.cached === true,
     alerts: Array.isArray(raw.alerts) ? raw.alerts : [],
