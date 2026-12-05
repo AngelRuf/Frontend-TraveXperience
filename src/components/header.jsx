@@ -54,7 +54,7 @@ function Header({ isLoggedIn = false, onNavigate, currentPage = 'landing', curre
               className="h-10 w-10 md:h-12 md:w-12 object-contain"
             />
             <span className="hidden sm:inline font-display-lg text-xl md:text-2xl font-black text-white tracking-tighter">
-              TraveXperience
+              TX
             </span>
           </span>
           
