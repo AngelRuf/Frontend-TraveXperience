@@ -328,10 +328,10 @@ function InteractiveMap({ onNavigate }) {
     <div className="min-h-screen bg-surface text-on-surface font-sans flex flex-col">
 
       {/* Container principal del mapa (ocupa el resto de la pantalla debajo del header) */}
-      <div className="flex h-screen shrink-0 pt-24 overflow-hidden relative">
+      <div className="relative flex min-h-screen shrink-0 flex-col overflow-y-auto pt-24 lg:h-screen lg:flex-row lg:overflow-hidden">
 
         {/* ── Left Sidebar (Glassmorphism) ── */}
-        <aside className="w-80 lg:w-[400px] min-h-0 overflow-y-auto no-scrollbar bg-surface/90 dark:bg-surface-container-lowest/80 backdrop-blur-3xl border-r border-outline-variant/30 flex flex-col shadow-[4px_0_30px_rgba(0,0,0,0.1)] z-[1000] flex-shrink-0 relative">
+        <aside className="order-2 w-full min-h-0 overflow-visible bg-surface/90 dark:bg-surface-container-lowest/80 backdrop-blur-3xl border-t border-outline-variant/30 flex flex-col shadow-[4px_0_30px_rgba(0,0,0,0.1)] relative lg:order-1 lg:w-80 lg:overflow-y-auto lg:no-scrollbar lg:border-t-0 lg:border-r lg:flex-shrink-0 lg:z-[1000] xl:w-[400px]">
           
           {/* Sidebar Header */}
           <div className="p-6 border-b border-outline-variant/20 relative overflow-hidden">
@@ -523,7 +523,7 @@ function InteractiveMap({ onNavigate }) {
         </aside>
 
         {/* ── Map Area ── */}
-        <main className="flex-1 relative z-0">
+        <main className="order-1 relative z-0 h-[55vh] min-h-[360px] w-full shrink-0 lg:order-2 lg:h-auto lg:flex-1">
           
           {/* Map style switcher (Glassmorphism Pill) — movido a la derecha para
               no tapar la tarjeta del lugar seleccionado, que aparece abajo

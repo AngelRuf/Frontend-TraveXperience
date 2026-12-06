@@ -1,49 +1,83 @@
 import React, { useEffect, useState } from 'react';
 import { SIERRA_NORTE_MUNICIPALITIES } from '../data/sierraNorteMunicipalities.js';
+import { DEFAULT_COORDS, getCurrentPosition } from '../services/placesService.js';
 import { getWeather, getWeatherForecast } from '../services/weatherService.js';
 
 function Clima() {
-  const [municipalityId, setMunicipalityId] = useState(SIERRA_NORTE_MUNICIPALITIES[0].id);
-  const [weather, setWeather] = useState(null);
-  const [forecast, setForecast] = useState([]);
-  const [currentStatus, setCurrentStatus] = useState('loading');
-  const [forecastStatus, setForecastStatus] = useState('loading');
+  const [selectedLocationId, setSelectedLocationId] = useState('current');
+  const [currentLocation, setCurrentLocation] = useState(null);
+  const [currentResult, setCurrentResult] = useState(null);
+  const [forecastResult, setForecastResult] = useState(null);
+  const [forecastAttempt, setForecastAttempt] = useState(0);
 
-  const municipality = SIERRA_NORTE_MUNICIPALITIES.find((item) => item.id === municipalityId);
+  const municipality = SIERRA_NORTE_MUNICIPALITIES.find((item) => item.id === selectedLocationId);
+  const selectedLocation = selectedLocationId === 'current' ? currentLocation : municipality;
+  const requestId = `${selectedLocationId}:${forecastAttempt}`;
+  const visibleCurrentResult = currentResult?.requestId === requestId ? currentResult : null;
+  const visibleForecastResult = forecastResult?.requestId === requestId ? forecastResult : null;
+  const weather = visibleCurrentResult?.data;
+  const forecast = visibleForecastResult?.data || [];
+  const currentStatus = visibleCurrentResult?.status || 'loading';
+  const forecastStatus = visibleForecastResult?.status || 'loading';
+  const forecastError = visibleForecastResult?.error || '';
 
   useEffect(() => {
     let active = true;
-    setWeather(null);
-    setForecast([]);
-    setCurrentStatus('loading');
-    setForecastStatus('loading');
-
-    getWeather({ lat: municipality.lat, lng: municipality.lng, city: municipality.name })
-      .then((data) => {
-        if (!active) return;
-        setWeather(data);
-        setCurrentStatus(data ? 'ready' : 'error');
+    getCurrentPosition()
+      .then((location) => {
+        if (active) setCurrentLocation(location);
       })
       .catch(() => {
-        if (active) setCurrentStatus('error');
-      });
-
-    getWeatherForecast({ lat: municipality.lat, lng: municipality.lng })
-      .then((data) => {
-        if (!active) return;
-        setForecast(data);
-        setForecastStatus(data.length ? 'ready' : 'empty');
-      })
-      .catch(() => {
-        if (active) setForecastStatus('unavailable');
+        if (active) setCurrentLocation({ ...DEFAULT_COORDS, isDefault: true });
       });
 
     return () => {
       active = false;
     };
-  }, [municipality]);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedLocation) return undefined;
+    let active = true;
+
+    getWeather({
+      lat: selectedLocation.lat,
+      lng: selectedLocation.lng,
+      city: selectedLocation.name || (selectedLocation.isDefault ? 'Xicotepec' : 'Tu ubicación'),
+    })
+      .then((data) => {
+        if (!active) return;
+        setCurrentResult({ requestId, status: data ? 'ready' : 'error', data });
+      })
+      .catch(() => {
+        if (active) setCurrentResult({ requestId, status: 'error', data: null });
+      });
+
+    getWeatherForecast({ lat: selectedLocation.lat, lng: selectedLocation.lng })
+      .then((data) => {
+        if (!active) return;
+        setForecastResult({ requestId, status: data.length ? 'ready' : 'empty', data });
+      }).catch((error) => {
+        if (!active) return;
+        setForecastResult({
+          requestId,
+          status: 'unavailable',
+          data: [],
+          error: error instanceof Error ? error.message : 'No se pudo consultar el pronóstico.',
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedLocation, requestId]);
 
   const alerts = weather?.alerts || [];
+  const locationName = selectedLocationId === 'current'
+    ? currentLocation?.isDefault
+      ? 'Xicotepec (ubicación aproximada)'
+      : weather?.city || 'tu ubicación'
+    : municipality?.name;
 
   return (
     <main className="min-h-screen bg-background text-on-background px-4 sm:px-8 pt-28 pb-12">
@@ -61,27 +95,37 @@ function Clima() {
               </p>
             </div>
             <label className="flex flex-col gap-2 text-xs font-bold text-on-surface-variant">
-              Municipio
+              Ubicación
               <select
-                value={municipalityId}
-                onChange={(event) => setMunicipalityId(event.target.value)}
-                className="min-w-56 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-sm text-on-surface"
+                value={selectedLocationId}
+                onChange={(event) => setSelectedLocationId(event.target.value)}
+                className="w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-sm text-on-surface sm:min-w-56 sm:w-auto"
               >
+                <option value="current">
+                  {currentLocation?.isDefault ? 'Mi ubicación (aprox. Xicotepec)' : 'Mi ubicación actual'}
+                </option>
                 {SIERRA_NORTE_MUNICIPALITIES.map((item) => (
                   <option key={item.id} value={item.id}>{item.name}</option>
                 ))}
               </select>
             </label>
           </div>
+          {selectedLocationId === 'current' && currentLocation?.isDefault && (
+            <p className="mt-3 text-xs text-on-surface-variant" role="status">
+              No se pudo obtener tu ubicación exacta. Mostramos Xicotepec como referencia.
+            </p>
+          )}
         </header>
 
         <section className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
           <article className="rounded-3xl border border-outline-variant/40 bg-surface-container-lowest p-6 sm:p-8 shadow-sm">
             <h2 className="text-sm font-bold uppercase tracking-wider text-on-surface-variant">
-              Ahora en {municipality.name}
+              Ahora en {locationName || 'tu ubicación'}
             </h2>
             {currentStatus === 'loading' && (
-              <p className="mt-6 text-sm text-on-surface-variant" role="status">Consultando condiciones actuales…</p>
+              <p className="mt-6 text-sm text-on-surface-variant" role="status">
+                {currentLocation ? 'Consultando condiciones actuales…' : 'Detectando tu ubicación…'}
+              </p>
             )}
             {currentStatus === 'error' && (
               <p className="mt-6 rounded-xl bg-error/10 p-4 text-sm text-error" role="alert">
@@ -156,9 +200,18 @@ function Clima() {
             <p className="mt-5 text-sm text-on-surface-variant" role="status">Cargando pronóstico…</p>
           )}
           {forecastStatus === 'unavailable' && (
-            <p className="mt-5 rounded-xl bg-surface-container-high p-4 text-sm text-on-surface-variant" role="status">
-              El pronóstico extendido requiere que el backend publique <code>GET /weather/forecast?lat=&amp;lng=</code>.
-            </p>
+            <div className="mt-5 flex flex-col items-start gap-3 rounded-xl bg-surface-container-high p-4 sm:flex-row sm:items-center sm:justify-between" role="alert">
+              <p className="text-sm text-on-surface-variant">
+                {forecastError || 'El pronóstico no está disponible en este momento.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => setForecastAttempt((attempt) => attempt + 1)}
+                className="shrink-0 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-on-primary"
+              >
+                Reintentar
+              </button>
+            </div>
           )}
           {forecastStatus === 'empty' && (
             <p className="mt-5 text-sm text-on-surface-variant">No hay periodos de pronóstico disponibles.</p>

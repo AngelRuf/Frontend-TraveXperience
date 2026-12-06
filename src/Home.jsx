@@ -314,6 +314,7 @@ function Home() {
     <div className="min-h-screen flex flex-col justify-between bg-background text-on-background selection:bg-secondary-container antialiased">
       {showHeader && (
         <Header 
+          key={isLoggedIn ? 'authenticated' : 'guest'}
           isLoggedIn={isLoggedIn} 
           onNavigate={navigate} 
           currentPage={currentPage}

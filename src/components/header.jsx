@@ -189,23 +189,25 @@ function Header({ isLoggedIn = false, onNavigate, currentPage = 'landing', curre
               </div>
             </>
           )}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            className="relative flex h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/5 px-3 text-white shadow-sm transition-all hover:bg-white/10 xl:hidden"
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-primary-navigation"
-            aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
-            title={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-          >
-            <span className="material-symbols-outlined text-[22px]">
-              {mobileMenuOpen ? 'close' : 'menu'}
-            </span>
-            <span className="mobile-menu-label text-xs font-bold">Menú</span>
-          </button>
+          {isLoggedIn && (
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="relative flex h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/5 px-3 text-white shadow-sm transition-all hover:bg-white/10 xl:hidden"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-primary-navigation"
+              aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+              title={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            >
+              <span className="material-symbols-outlined text-[22px]">
+                {mobileMenuOpen ? 'close' : 'menu'}
+              </span>
+              <span className="mobile-menu-label text-xs font-bold">Menú</span>
+            </button>
+          )}
         </div>
       </div>
-      {mobileMenuOpen && (
+      {isLoggedIn && mobileMenuOpen && (
         <nav
           id="mobile-primary-navigation"
           aria-label="Navegación principal"
