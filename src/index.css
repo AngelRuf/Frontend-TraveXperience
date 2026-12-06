@@ -495,3 +495,32 @@ html::-webkit-scrollbar {
   display: none;
 }
 
+@media (max-width: 640px) {
+  button {
+    min-height: 44px;
+  }
+
+  button[class*="text-[9px]"],
+  button[class*="text-[10px]"],
+  button[class*="text-[11px]"] {
+    font-size: 12px;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    min-height: 44px;
+    font-size: max(16px, 1em);
+  }
+}
+
+.mobile-menu-label {
+  display: none;
+}
+
+@media (min-width: 360px) and (max-width: 1279px) {
+  .mobile-menu-label {
+    display: inline;
+  }
+}
+

@@ -52,9 +52,13 @@ export default function PWAStatus() {
   return (
     <>
       {!online && (
-        <div className="fixed top-0 inset-x-0 z-[3000] flex items-center justify-center gap-2 bg-black/85 text-white text-xs font-bold py-2 backdrop-blur-md">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 left-1/2 z-[3000] flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center justify-center gap-2 rounded-xl bg-black/90 px-4 py-3 text-center text-xs font-bold text-white shadow-xl backdrop-blur-md"
+        >
           <span className="material-symbols-outlined text-[16px] text-yellow-400">cloud_off</span>
-          Sin conexión — mostrando lo último que guardamos
+          Modo offline — mostrando lo último guardado
         </div>
       )}
 
@@ -66,9 +70,9 @@ export default function PWAStatus() {
       )}
 
       {installEvent && !dismissed && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[3000] flex items-center gap-3 pl-4 pr-2 py-2 rounded-2xl bg-surface-container-lowest/90 backdrop-blur-xl border border-outline-variant/50 shadow-2xl">
+        <div className={`fixed left-1/2 z-[3000] flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest/90 py-2 pl-3 pr-2 shadow-2xl backdrop-blur-xl ${online ? 'bottom-5' : 'bottom-20'}`}>
           <span className="material-symbols-outlined text-yellow-500">install_mobile</span>
-          <span className="text-xs font-bold text-on-surface">Instala TraveXperience</span>
+          <span className="text-[11px] sm:text-xs font-bold text-on-surface">Instala TraveXperience</span>
           <button
             onClick={install}
             className="px-4 py-2 rounded-xl bg-yellow-500 text-black text-xs font-bold border-none cursor-pointer hover:bg-yellow-400 active:scale-95 transition"

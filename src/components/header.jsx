@@ -8,8 +8,10 @@ function Header({ isLoggedIn = false, onNavigate, currentPage = 'landing', curre
   const { isDark, toggleTheme } = useTheme();
   const { unreadCount } = useNotifications();
   const { user } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   const handleLogoClick = () => {
+    setMobileMenuOpen(false);
     if (onNavigate) {
       onNavigate(isLoggedIn ? 'inicio' : 'landing');
     }
@@ -17,6 +19,7 @@ function Header({ isLoggedIn = false, onNavigate, currentPage = 'landing', curre
 
   const handleNavClick = (e, targetPage, params = {}) => {
     e.preventDefault();
+    setMobileMenuOpen(false);
     if (onNavigate) {
       onNavigate(targetPage, params);
     }
@@ -110,16 +113,16 @@ function Header({ isLoggedIn = false, onNavigate, currentPage = 'landing', curre
         <div className="flex items-center gap-1 sm:gap-4">
           {!isLoggedIn ? (
             <>
-              <button 
+              <button
                 onClick={() => onNavigate('login')}
-                className="text-[9px] sm:text-[11px] font-black uppercase tracking-[1px] sm:tracking-[2px] text-white/70 hover:text-white transition-all bg-transparent border-none cursor-pointer px-2 sm:px-4 py-2 hover:bg-white/10 rounded-full"
+                className="text-[11px] sm:text-[11px] font-black uppercase tracking-[1px] sm:tracking-[2px] text-white/70 hover:text-white transition-all bg-transparent border-none cursor-pointer px-2 sm:px-4 py-2 hover:bg-white/10 rounded-full"
               >
                 Iniciar sesión
               </button>
               
               <button 
                 onClick={() => onNavigate('register')}
-                className="bg-[#F4B400] text-[#0F1B2D] text-[9px] sm:text-[11px] font-black uppercase tracking-[1px] sm:tracking-[2px] border-none cursor-pointer px-3 sm:px-8 py-3.5 rounded-full hover:scale-105 shadow-[0_8px_20px_rgba(244,180,0,0.3)] active:scale-95 transition-all"
+                className="bg-[#F4B400] text-[#0F1B2D] text-[11px] sm:text-[11px] font-black uppercase tracking-[1px] sm:tracking-[2px] border-none cursor-pointer px-3 sm:px-8 py-3.5 rounded-full hover:scale-105 shadow-[0_8px_20px_rgba(244,180,0,0.3)] active:scale-95 transition-all"
               >
                 Comenzar
               </button>
@@ -186,8 +189,39 @@ function Header({ isLoggedIn = false, onNavigate, currentPage = 'landing', curre
               </div>
             </>
           )}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="relative flex h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/5 px-3 text-white shadow-sm transition-all hover:bg-white/10 xl:hidden"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-primary-navigation"
+            aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+            title={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+          >
+            <span className="material-symbols-outlined text-[22px]">
+              {mobileMenuOpen ? 'close' : 'menu'}
+            </span>
+            <span className="mobile-menu-label text-xs font-bold">Menú</span>
+          </button>
         </div>
       </div>
+      {mobileMenuOpen && (
+        <nav
+          id="mobile-primary-navigation"
+          aria-label="Navegación principal"
+          className="absolute left-3 right-3 top-full flex flex-col gap-1 rounded-2xl border border-white/10 bg-[#0F1B2D] p-2 shadow-xl xl:hidden"
+        >
+          <p className="px-5 py-2 text-[10px] font-bold uppercase tracking-widest text-white/50">Cambiar de sección</p>
+          <a onClick={(e) => handleNavClick(e, 'inicio')} href="#explore" className={getNavClasses(currentPage === 'inicio')}>Explorar</a>
+          <a onClick={(e) => handleNavClick(e, 'mapa')} href="#mapa" className={getNavClasses(currentPage === 'mapa')}>Mapa</a>
+          <a onClick={(e) => handleNavClick(e, 'itinerario')} href="#itinerario" className={getNavClasses(currentPage === 'itinerario')}>Mis viajes</a>
+          {isLoggedIn && (
+            <a onClick={(e) => handleNavClick(e, 'settings', { tab: 'Favorites' })} href="#favorites" className={getNavClasses(currentPage === 'settings' && currentTab === 'Favorites')}>Favoritos</a>
+          )}
+          <a onClick={(e) => handleNavClick(e, 'clima')} href="#clima" className={getNavClasses(currentPage === 'clima')}>Clima</a>
+          <a onClick={(e) => handleNavClick(e, 'zonas-riesgo')} href="#zonas-riesgo" className={getNavClasses(currentPage === 'zonas-riesgo')}>Riesgos</a>
+        </nav>
+      )}
     </header>
   );
 }

@@ -331,7 +331,11 @@ function AwayFromHomePlanner({ onNavigate }) {
       <div className="flex-1 max-w-[1400px] w-full mx-auto px-4 md:px-16 py-8 grid grid-cols-1 xl:grid-cols-12 gap-8 relative z-10">
 
         {/* ── LEFT: Destination Explorer ── */}
-        <aside className="xl:col-span-5 flex flex-col gap-6">
+        <aside className="order-2 flex flex-col gap-6 xl:order-1 xl:col-span-5">
+          <div>
+            <h2 className="text-xl font-black text-on-surface">Lugares cercanos</h2>
+            <p className="mt-1 text-sm text-on-surface-variant">Explora y agrega destinos a tu viaje.</p>
+          </div>
 
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
@@ -424,7 +428,7 @@ function AwayFromHomePlanner({ onNavigate }) {
         </aside>
 
         {/* ── RIGHT: Itinerary Builder ── */}
-        <div className="xl:col-span-7 flex flex-col gap-6">
+        <div className="order-1 flex flex-col gap-6 xl:order-2 xl:col-span-7">
 
           {trips.length > 0 && (
             <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-2">

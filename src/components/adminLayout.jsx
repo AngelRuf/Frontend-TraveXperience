@@ -78,14 +78,14 @@ function AdminHeader({ activePage, onNavigate }) {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-20 bg-primary z-50 flex items-center justify-between px-6 md:px-10">
+    <header className="fixed top-0 left-0 right-0 h-20 bg-primary z-50 flex items-center justify-between px-3 sm:px-6 md:px-10">
       <span
         onClick={() => onNavigate && onNavigate('admin-dashboard')}
-        className="text-2xl font-bold text-on-primary tracking-tight cursor-pointer"
+        className="whitespace-nowrap text-lg sm:text-2xl font-bold text-on-primary tracking-tight cursor-pointer"
       >
         TraveXperience
       </span>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 sm:gap-2">
         <button
           onClick={toggleTheme}
           className="p-2.5 text-on-primary hover:bg-on-primary/10 rounded-full transition-all bg-transparent border-none cursor-pointer material-symbols-outlined"
@@ -203,7 +203,28 @@ function AdminLayout({ activePage, onNavigate, children }) {
     <div className="min-h-screen bg-background text-on-background font-sans antialiased flex flex-col">
       <AdminHeader activePage={activePage} onNavigate={onNavigate} />
       <AdminSidebar activePage={activePage} onNavigate={onNavigate} />
-      <main className="pt-20 md:pl-64 flex-1 flex flex-col">
+      <nav
+        aria-label="Navegación de administrador"
+        className="fixed top-20 left-0 right-0 z-40 flex gap-1 overflow-x-auto no-scrollbar border-b border-outline-variant/40 bg-surface px-2 py-1 md:hidden"
+      >
+        {NAV_ITEMS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() => onNavigate && onNavigate(item.key)}
+            aria-current={activePage === item.key ? 'page' : undefined}
+            className={`flex shrink-0 items-center gap-1.5 rounded-lg border-none px-3 py-2 text-xs font-bold ${
+              activePage === item.key
+                ? 'bg-yellow-400 text-black'
+                : 'bg-transparent text-on-surface-variant'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
+            {item.label}
+          </button>
+        ))}
+      </nav>
+      <main className="pt-36 md:pt-20 md:pl-64 flex-1 flex flex-col">
         <div className="p-6 md:p-10 max-w-[1600px] mx-auto w-full flex-1">
           {children}
         </div>
