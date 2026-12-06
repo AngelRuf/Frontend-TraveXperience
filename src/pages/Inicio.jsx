@@ -150,11 +150,11 @@ function NearMeHome({ onNavigate }) {
       </div>
 
       {/* Contenedor principal con scroll natural */}
-      <main className="relative z-10 flex flex-col flex-grow w-full pt-20 md:pt-24 pb-24 px-4 md:px-12 lg:px-16">
+      <main className="relative z-10 flex flex-col flex-grow w-full pt-28 md:pt-28 pb-24 px-4 md:px-12 lg:px-16">
         
         {/* --- Filtros --- */}
         <section className="w-full max-w-7xl mx-auto mb-6 md:mb-8">
-          <div className="flex flex-wrap items-center gap-3 py-2">
+          <div className="flex items-center gap-3 py-2 overflow-x-auto no-scrollbar scrollbar-none snap-x">
             {categories.map((cat) => (
               <button
                 key={cat.value}
