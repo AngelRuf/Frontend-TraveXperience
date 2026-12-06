@@ -93,6 +93,7 @@ export const getWeatherForecast = async ({ lat, lng } = {}) => {
   const list = Array.isArray(response)
     ? response
     : response?.forecast || response?.daily || response?.data?.forecast || [];
+  const stale = response?.stale === true || response?.data?.stale === true;
 
   return list.map((item) => ({
     date: item.date ?? item.datetime ?? item.observedAt ?? item.time ?? null,
@@ -101,5 +102,6 @@ export const getWeatherForecast = async ({ lat, lng } = {}) => {
     description: item.description ?? item.descripcion ?? '',
     rainProbability: item.rainProbability ?? item.precipitationProbability ?? item.pop ?? null,
     icon: resolveMaterialIcon(item.icon ?? item.icono),
+    ...(stale || item.stale === true ? { stale: true } : {}),
   }));
 };

@@ -294,7 +294,7 @@ function Home() {
           onTabChange={(tab) => navigate('settings', { tab })} 
           onSignOut={handleSignOut}
         />
-        <div className="flex-1 md:pl-64 lg:pl-72 pt-20">
+        <div className="flex-1 pt-40 md:pl-64 md:pt-20 lg:pl-72">
           {renderActiveTab()}
         </div>
       </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import AdminLayout from '../../components/adminLayout.jsx';
 import * as reviewService from '../../services/reviewService';
 import { ApiError } from '../../services/apiClient';
@@ -30,6 +30,7 @@ function AdminResenas({ onNavigate }) {
   const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
   const [loadError, setLoadError] = useState('');
   const [entityTypeFilter, setEntityTypeFilter] = useState('todo'); // 'todo' | 'place' | 'hotel'
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -37,32 +38,53 @@ function AdminResenas({ onNavigate }) {
 
   useScrollToTopOnOpen(!!deleteTarget);
 
-  const load = useCallback(() => {
-    let cancelled = false;
-    setStatus('loading');
-    reviewService
-      .listReviews({
-        page,
-        pageSize: PAGE_SIZE,
-        entityType: entityTypeFilter === 'todo' ? undefined : entityTypeFilter,
-      })
-      .then(({ reviews: list, total: count }) => {
-        if (cancelled) return;
-        setReviews(list);
-        setTotal(count);
-        setStatus('ready');
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setLoadError(err instanceof ApiError ? err.message : 'No pudimos cargar las reseñas.');
-        setStatus('error');
-      });
-    return () => {
-      cancelled = true;
+  useEffect(() => {
+    let active = true;
+    let requestId = 0;
+    const load = (showLoading = false) => {
+      const currentRequestId = ++requestId;
+      if (showLoading) {
+        setStatus('loading');
+        setLoadError('');
+      }
+      reviewService
+        .listReviews({
+          page,
+          pageSize: PAGE_SIZE,
+          entityType: entityTypeFilter === 'todo' ? undefined : entityTypeFilter,
+        })
+        .then(({ reviews: list, total: count }) => {
+          if (!active || currentRequestId !== requestId) return;
+          setReviews(list);
+          setTotal(count);
+          setStatus('ready');
+          setLoadError('');
+        })
+        .catch((err) => {
+          if (!active || currentRequestId !== requestId || !showLoading) return;
+          setLoadError(err instanceof ApiError ? err.message : 'No pudimos cargar las reseñas.');
+          setStatus('error');
+        });
     };
-  }, [page, entityTypeFilter]);
+    load(true);
+    let lastRefresh = Date.now();
+    const refreshWhenVisible = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastRefresh < 5000) return;
+      lastRefresh = Date.now();
+      load();
+    };
+    const intervalId = setInterval(refreshWhenVisible, 20000);
+    window.addEventListener('focus', refreshWhenVisible);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
 
-  useEffect(() => load(), [load]);
+    return () => {
+      active = false;
+      requestId += 1;
+      clearInterval(intervalId);
+      window.removeEventListener('focus', refreshWhenVisible);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, [page, entityTypeFilter, refreshKey]);
 
   const confirmDelete = async () => {
     if (!deleteTarget) return;
@@ -71,7 +93,7 @@ function AdminResenas({ onNavigate }) {
       await reviewService.deleteReview(deleteTarget.id);
       showToast('Reseña eliminada permanentemente.');
       setDeleteTarget(null);
-      load();
+      setRefreshKey((key) => key + 1);
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : 'No pudimos eliminar la reseña.', 'error');
     } finally {
@@ -112,18 +134,32 @@ function AdminResenas({ onNavigate }) {
 
       {/* Toolbar: Filtros */}
       <div className="bg-surface border border-solid border-outline-variant/40 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-        <div className="flex items-center gap-3 w-full sm:w-auto relative">
-          <span className="material-symbols-outlined absolute left-4 text-on-surface-variant pointer-events-none z-10">filter_list</span>
-          <select
-            value={entityTypeFilter}
-            onChange={(e) => { setEntityTypeFilter(e.target.value); setPage(1); }}
-            className="w-full sm:w-64 bg-surface-container-lowest border border-solid border-outline-variant/60 rounded-xl pl-12 pr-10 py-3 text-sm font-bold text-on-surface outline-none focus:border-yellow-500 transition-colors appearance-none cursor-pointer"
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3 w-full sm:w-auto relative">
+            <span className="material-symbols-outlined absolute left-4 text-on-surface-variant pointer-events-none z-10">filter_list</span>
+            <select
+              value={entityTypeFilter}
+              onChange={(e) => { setEntityTypeFilter(e.target.value); setPage(1); }}
+              className="w-full sm:w-64 bg-surface-container-lowest border border-solid border-outline-variant/60 rounded-xl pl-12 pr-10 py-3 text-sm font-bold text-on-surface outline-none focus:border-yellow-500 transition-colors appearance-none cursor-pointer"
+            >
+              <option value="todo">Todos los establecimientos</option>
+              <option value="place">Solo Lugares Turísticos</option>
+              <option value="hotel">Solo Hoteles</option>
+            </select>
+            <span className="material-symbols-outlined absolute right-4 text-on-surface-variant pointer-events-none">expand_more</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRefreshKey((key) => key + 1)}
+            disabled={status === 'loading'}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-outline-variant/60 px-4 py-2 text-sm font-bold text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-50"
           >
-            <option value="todo">Todos los establecimientos</option>
-            <option value="place">Solo Lugares Turísticos</option>
-            <option value="hotel">Solo Hoteles</option>
-          </select>
-          <span className="material-symbols-outlined absolute right-4 text-on-surface-variant pointer-events-none">expand_more</span>
+            <span className="material-symbols-outlined text-base">refresh</span>
+            Actualizar
+          </button>
+          <span className="text-center text-[11px] text-on-surface-variant sm:text-left">
+            Actualización automática cada 20 segundos
+          </span>
         </div>
         
         {/* Paginación Superior Compacta */}

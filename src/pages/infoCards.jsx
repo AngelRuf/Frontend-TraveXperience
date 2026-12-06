@@ -1,5 +1,5 @@
 import { osmEmbedUrl, directionsUrl } from '../services/osmService';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import WeatherWidget from '../components/WeatherWidget.jsx';
 import AddToItineraryModal from '../components/AddToItineraryModal.jsx';
@@ -160,10 +160,16 @@ function HotelDetail({ onNavigate, hotel: place }) {
   // Reseñas reales (Módulo 4), específicas de este lugar/hotel.
   const [reviews, setReviews] = useState([]);
   const [reviewsStatus, setReviewsStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
+  const [reviewRefreshKey, setReviewRefreshKey] = useState(0);
   const [newRating, setNewRating] = useState(0);
   const [newComment, setNewComment] = useState('');
   const [reviewSubmitStatus, setReviewSubmitStatus] = useState('idle'); // 'idle' | 'loading' | 'error'
   const [reviewSubmitError, setReviewSubmitError] = useState('');
+  const loadedReviewsForRef = useRef(null);
+  const displayedRating = reviews.length
+    ? reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length
+    : rating;
+  const displayedReviewCount = reviewsStatus === 'ready' ? reviews.length : reviewsCount || 0;
 
   // Carga el estado inicial de "guardado" (favorito) para este lugar, si el
   // usuario está autenticado. Si no hay sesión, no tiene sentido consultar.
@@ -317,28 +323,50 @@ function HotelDetail({ onNavigate, hotel: place }) {
       });
   };
 
-  // Carga las reseñas reales del lugar/hotel (lectura pública, sin auth).
+  // Mantiene las reseñas actualizadas mientras el detalle permanece abierto.
   useEffect(() => {
     if (!place?.id || !place?.kind) {
       setReviewsStatus('ready');
       return;
     }
-    let cancelled = false;
-    setReviewsStatus('loading');
-    reviewService
-      .listReviews({ entityType: place.kind, entityId: place.id })
-      .then(({ reviews: list }) => {
-        if (cancelled) return;
-        setReviews(Array.isArray(list) ? list : []);
-        setReviewsStatus('ready');
-      })
-      .catch(() => {
-        if (!cancelled) setReviewsStatus('error');
-      });
-    return () => {
-      cancelled = true;
+    const entityKey = `${place.kind}:${place.id}`;
+    const showInitialLoading = loadedReviewsForRef.current !== entityKey;
+    if (showInitialLoading) setReviewsStatus('loading');
+    let active = true;
+    let requestId = 0;
+    const loadReviews = () => {
+      const currentRequestId = ++requestId;
+      reviewService
+        .listReviews({ entityType: place.kind, entityId: place.id })
+        .then(({ reviews: list }) => {
+          if (!active || currentRequestId !== requestId) return;
+          setReviews(Array.isArray(list) ? list : []);
+          loadedReviewsForRef.current = entityKey;
+          setReviewsStatus('ready');
+        })
+        .catch(() => {
+          if (active && currentRequestId === requestId && showInitialLoading) setReviewsStatus('error');
+        });
     };
-  }, [place?.id, place?.kind]);
+    loadReviews();
+    let lastRefresh = Date.now();
+    const refreshWhenVisible = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastRefresh < 5000) return;
+      lastRefresh = Date.now();
+      loadReviews();
+    };
+    const intervalId = setInterval(refreshWhenVisible, 20000);
+    window.addEventListener('focus', refreshWhenVisible);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+
+    return () => {
+      active = false;
+      requestId += 1;
+      clearInterval(intervalId);
+      window.removeEventListener('focus', refreshWhenVisible);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, [place?.id, place?.kind, reviewRefreshKey]);
 
   // Precios configurados según el tipo de habitación; si el backend manda un precio real
   // para este hotel (place.price) se usa como base en vez del valor fijo de "Executive Suite".
@@ -598,17 +626,30 @@ function HotelDetail({ onNavigate, hotel: place }) {
 
             {/* Reseñas reales (Módulo 4) — lectura pública + formulario para usuarios autenticados */}
             <section>
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <h3 className="text-base font-bold text-on-surface tracking-tight">Reseñas de viajeros</h3>
-                {rating != null && (
-                  <div className="flex items-center gap-1 text-xs font-bold text-on-surface-variant">
-                    <span className="material-symbols-outlined text-secondary text-base" style={FILLED_ICON_STYLE}>grade</span>
-                    <span>{rating.toFixed ? rating.toFixed(1) : rating}</span>
-                    <span className="text-on-surface-variant/60 font-medium">
-                      ({reviews.length || reviewsCount || 0} reseñas)
-                    </span>
-                  </div>
-                )}
+                <div className="flex items-center gap-3">
+                  {displayedRating != null && (
+                    <div className="flex items-center gap-1 text-xs font-bold text-on-surface-variant">
+                      <span className="material-symbols-outlined text-secondary text-base" style={FILLED_ICON_STYLE}>grade</span>
+                      <span>{displayedRating.toFixed ? displayedRating.toFixed(1) : displayedRating}</span>
+                      <span className="text-on-surface-variant/60 font-medium">
+                        ({displayedReviewCount} reseñas)
+                      </span>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setReviewRefreshKey((key) => key + 1)}
+                    disabled={reviewsStatus === 'loading'}
+                    aria-label="Actualizar reseñas"
+                    title="Actualizar reseñas"
+                    className="flex min-h-11 items-center gap-1 rounded-xl border border-outline-variant/50 px-3 text-xs font-bold text-on-surface-variant transition-colors hover:bg-surface-container-high disabled:opacity-50"
+                  >
+                    <span className="material-symbols-outlined text-base">refresh</span>
+                    Actualizar
+                  </button>
+                </div>
               </div>
 
               {/* Formulario para dejar una reseña nueva */}
@@ -662,7 +703,7 @@ function HotelDetail({ onNavigate, hotel: place }) {
               </form>
 
               {/* Listado de reseñas reales */}
-              {reviewsStatus === 'loading' && (
+              {reviewsStatus === 'loading' && reviews.length === 0 && (
                 <div className="space-y-3">
                   {[0, 1].map((i) => (
                     <div key={i} className="p-4 rounded-xl border border-outline-variant/30 animate-pulse space-y-2">
@@ -671,6 +712,9 @@ function HotelDetail({ onNavigate, hotel: place }) {
                     </div>
                   ))}
                 </div>
+              )}
+              {reviewsStatus === 'loading' && reviews.length > 0 && (
+                <p className="text-xs text-on-surface-variant" role="status">Cargando las reseñas de este lugar…</p>
               )}
 
               {reviewsStatus === 'error' && (

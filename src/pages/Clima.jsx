@@ -17,6 +17,7 @@ function Clima() {
   const visibleForecastResult = forecastResult?.requestId === requestId ? forecastResult : null;
   const weather = visibleCurrentResult?.data;
   const forecast = visibleForecastResult?.data || [];
+  const forecastIsStale = forecast.some((item) => item.stale);
   const currentStatus = visibleCurrentResult?.status || 'loading';
   const forecastStatus = visibleForecastResult?.status || 'loading';
   const forecastError = visibleForecastResult?.error || '';
@@ -217,23 +218,30 @@ function Clima() {
             <p className="mt-5 text-sm text-on-surface-variant">No hay periodos de pronóstico disponibles.</p>
           )}
           {forecastStatus === 'ready' && (
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {forecast.map((item, index) => (
-                <article key={`${item.date || 'forecast'}-${index}`} className="rounded-2xl bg-surface-container-low p-4">
-                  <p className="text-xs font-bold text-on-surface-variant">
-                    {item.date ? new Date(item.date).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }) : `Periodo ${index + 1}`}
-                  </p>
-                  <span className="material-symbols-outlined mt-3 text-2xl text-secondary">{item.icon}</span>
-                  <p className="mt-1 capitalize text-sm font-bold text-on-surface">{item.description || 'Pronóstico'}</p>
-                  <p className="mt-2 text-sm text-on-surface-variant">
-                    {item.minTemperature ?? '—'}° / {item.maxTemperature ?? '—'}°C
-                  </p>
-                  <p className="mt-1 text-xs text-on-surface-variant">
-                    Lluvia: {item.rainProbability == null ? 'Sin dato' : `${item.rainProbability}%`}
-                  </p>
-                </article>
-              ))}
-            </div>
+            <>
+              {forecastIsStale && (
+                <p className="mt-4 rounded-xl bg-secondary/10 p-4 text-sm text-on-surface-variant" role="status">
+                  Mostramos el último pronóstico disponible para esta ubicación; puede no reflejar las condiciones actuales.
+                </p>
+              )}
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {forecast.map((item, index) => (
+                  <article key={`${item.date || 'forecast'}-${index}`} className="rounded-2xl bg-surface-container-low p-4">
+                    <p className="text-xs font-bold text-on-surface-variant">
+                      {item.date ? new Date(item.date).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }) : `Periodo ${index + 1}`}
+                    </p>
+                    <span className="material-symbols-outlined mt-3 text-2xl text-secondary">{item.icon}</span>
+                    <p className="mt-1 capitalize text-sm font-bold text-on-surface">{item.description || 'Pronóstico'}</p>
+                    <p className="mt-2 text-sm text-on-surface-variant">
+                      {item.minTemperature ?? '—'}° / {item.maxTemperature ?? '—'}°C
+                    </p>
+                    <p className="mt-1 text-xs text-on-surface-variant">
+                      Lluvia: {item.rainProbability == null ? 'Sin dato' : `${item.rainProbability}%`}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </>
           )}
         </section>
       </div>
