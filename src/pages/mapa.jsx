@@ -208,17 +208,18 @@ function InteractiveMap({ onNavigate }) {
     if (!coords) return undefined;
     let cancelled = false;
     setStatus('loading');
-    Promise.all([
+    Promise.allSettled([
       getNearbyPlaces({ lat: coords.lat, lng: coords.lng }),
       getNearbyHotels({ lat: coords.lat, lng: coords.lng }),
     ])
-      .then(([nearbyPlaces, nearbyHotels]) => {
+      .then(([placesResult, hotelsResult]) => {
         if (cancelled) return;
+        const nearbyPlaces = placesResult.status === 'fulfilled' ? placesResult.value : [];
+        const nearbyHotels = hotelsResult.status === 'fulfilled' ? hotelsResult.value : [];
+        const hasAvailableCatalog = placesResult.status === 'fulfilled' || hotelsResult.status === 'fulfilled';
+        const hasFailedCatalog = placesResult.status === 'rejected' || hotelsResult.status === 'rejected';
         setPlaces([...nearbyPlaces, ...nearbyHotels]);
-        setStatus('ready');
-      })
-      .catch(() => {
-        if (!cancelled) setStatus('error');
+        setStatus(hasFailedCatalog ? (hasAvailableCatalog ? 'partial' : 'error') : 'ready');
       });
     return () => {
       cancelled = true;
@@ -433,12 +434,23 @@ function InteractiveMap({ onNavigate }) {
                 </div>
               ))}
 
-            {status === 'error' && (
+            {(status === 'error' || status === 'partial') && (
               <div className="text-center p-5 border border-dashed border-error/40 rounded-3xl bg-error/5">
                 <span className="material-symbols-outlined text-error text-3xl mb-2">cloud_off</span>
-                <p className="text-sm font-bold text-error">No pudimos cargar el catálogo de TraveXperience.</p>
+                <p className="text-sm font-bold text-error">
+                  {status === 'partial'
+                    ? 'Algunos lugares no están disponibles; mostramos los datos que sí se pudieron cargar.'
+                    : 'No pudimos actualizar el catálogo de TraveXperience.'}
+                </p>
                 {filteredPlaces.length > 0 && (
-                  <p className="text-xs text-on-surface-variant mt-1">Mostrando lugares turísticos de OpenStreetMap.</p>
+                  <p className="text-xs text-on-surface-variant mt-1">Mostrando los lugares disponibles.</p>
+                )}
+                {filteredPlaces.length === 0 && (
+                  <p className="text-xs text-on-surface-variant mt-1">
+                    {allPlaces.length > 0
+                      ? 'No hay coincidencias con este filtro; prueba con otra categoría.'
+                      : 'No hay lugares guardados en este dispositivo. Conéctate para cargar el catálogo y volver a intentarlo.'}
+                  </p>
                 )}
               </div>
             )}

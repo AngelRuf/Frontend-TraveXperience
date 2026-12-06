@@ -49,10 +49,8 @@ registerRoute(
 registerRoute(({ url, request }) => isGet(request) && /\/weather$/.test(url.pathname), networkFirst('weather-current', 5, 30, 60 * 60));
 registerRoute(({ url, request }) => isGet(request) && /\/weather\/forecast$/.test(url.pathname), networkFirst('weather-forecast', 6, 30, 60 * 60 * 6));
 registerRoute(({ url, request }) => isGet(request) && /\/risks\/nearby$/.test(url.pathname), networkFirst('risk-alerts', 5, 60, 60 * 15));
-registerRoute(
-  ({ url }) => /^overpass[^/]*\.(de|fr|private\.coffee|kumi\.systems|api\.openstreetmap\.fr)$/i.test(url.hostname),
-  networkFirst('osm-pois', 8, 30, 7 * day)
-);
+// Overpass se persiste en IndexedDB desde osmService, que además puede
+// recuperar datos antiguos aunque el endpoint no responda sin conexión.
 // Imágenes -> StaleWhileRevalidate (se ven al instante y se refrescan en segundo plano)
 registerRoute(
   ({ request }) => request.destination === 'image',

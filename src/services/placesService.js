@@ -24,6 +24,7 @@
  */
 
 import { api, resolveMediaUrl } from './apiClient';
+import { idbGet, idbSet } from '../lib/idb.js';
 import { formatDistance, haversineDistance } from '../utils/geo.js';
 
 const FALLBACK_IMAGE =
@@ -166,6 +167,30 @@ export function normalizePlace(raw, kind = 'place', origin = null) {
  *  y hoteles del catálogo, no solo los que caen en un radio corto. */
 export const MAX_RADIUS_METERS = 50000;
 export const MAX_RESULTS_LIMIT = 50;
+const OFFLINE_CACHE_PREFIX = 'trave_nearby_v1:';
+const CATEGORIES_CACHE_KEY = `${OFFLINE_CACHE_PREFIX}categories`;
+
+function nearbyCacheKey(kind, { radius, category, limit }) {
+  const normalizedCategory = kind === 'places' && category && !/^todo/i.test(category)
+    ? category
+    : 'all';
+  return `${OFFLINE_CACHE_PREFIX}${kind}:${normalizedCategory}:${radius}:${limit}`;
+}
+
+async function fetchNearbyWithCache(key, request, normalize) {
+  let raw;
+  try {
+    raw = await request();
+  } catch (error) {
+    const cached = await idbGet(key);
+    if (Array.isArray(cached?.items)) return cached.items;
+    throw error;
+  }
+
+  const items = normalize(raw);
+  if (items.length) await idbSet(key, { savedAt: Date.now(), items });
+  return items;
+}
 
 /**
  * getNearbyPlaces({ lat, lng, radius, category, limit })
@@ -176,31 +201,52 @@ export const MAX_RESULTS_LIMIT = 50;
  */
 export const getNearbyPlaces = async ({ lat, lng, radius, category, limit } = {}) => {
   if (lat === undefined || lat === null || lng === undefined || lng === null) return [];
+  const resolvedRadius = radius || MAX_RADIUS_METERS;
+  const resolvedLimit = limit || MAX_RESULTS_LIMIT;
+  const resolvedCategory = category && !/^todo/i.test(category) ? category : undefined;
   const params = new URLSearchParams({
     lat: String(lat),
     lng: String(lng),
-    radius: String(radius || MAX_RADIUS_METERS),
-    limit: String(limit || MAX_RESULTS_LIMIT),
+    radius: String(resolvedRadius),
+    limit: String(resolvedLimit),
   });
-  if (category && !/^todo/i.test(category)) params.set('category', category);
+  if (resolvedCategory) params.set('category', resolvedCategory);
 
-  const raw = await api.get(`/local/nearby?${params.toString()}`, { auth: false });
-  const list = Array.isArray(raw) ? raw : raw?.places || raw?.results || raw?.data || [];
-  return list.map((p) => normalizePlace(p, 'place', { lat, lng })).filter(Boolean);
+  const key = nearbyCacheKey('places', {
+    radius: resolvedRadius,
+    category: resolvedCategory,
+    limit: resolvedLimit,
+  });
+  return fetchNearbyWithCache(
+    key,
+    () => api.get(`/local/nearby?${params.toString()}`, { auth: false }),
+    (raw) => {
+      const list = Array.isArray(raw) ? raw : raw?.places || raw?.results || raw?.data || [];
+      return list.map((p) => normalizePlace(p, 'place', { lat, lng })).filter(Boolean);
+    }
+  );
 };
 
 export const getNearbyHotels = async ({ lat, lng, radius, limit } = {}) => {
   if (lat === undefined || lat === null || lng === undefined || lng === null) return [];
+  const resolvedRadius = radius || MAX_RADIUS_METERS;
+  const resolvedLimit = limit || MAX_RESULTS_LIMIT;
   const params = new URLSearchParams({
     lat: String(lat),
     lng: String(lng),
-    radius: String(radius || MAX_RADIUS_METERS),
-    limit: String(limit || MAX_RESULTS_LIMIT),
+    radius: String(resolvedRadius),
+    limit: String(resolvedLimit),
   });
 
-  const raw = await api.get(`/hotels/nearby?${params.toString()}`, { auth: false });
-  const list = Array.isArray(raw) ? raw : raw?.hotels || raw?.results || raw?.data || [];
-  return list.map((h) => normalizePlace(h, 'hotel', { lat, lng })).filter(Boolean);
+  const key = nearbyCacheKey('hotels', { radius: resolvedRadius, limit: resolvedLimit });
+  return fetchNearbyWithCache(
+    key,
+    () => api.get(`/hotels/nearby?${params.toString()}`, { auth: false }),
+    (raw) => {
+      const list = Array.isArray(raw) ? raw : raw?.hotels || raw?.results || raw?.data || [];
+      return list.map((h) => normalizePlace(h, 'hotel', { lat, lng })).filter(Boolean);
+    }
+  );
 };
 
 /** Devuelve las categorías reales del catálogo. Si el endpoint falla, devuelve [] y quien llama decide el fallback. */
@@ -219,13 +265,16 @@ export const getPlaceCategories = async () => {
   try {
     const raw = await api.get('/local/categories', { auth: false });
     const list = Array.isArray(raw) ? raw : raw?.categories || raw?.data || [];
-    return list.map((c) => {
+    const categories = list.map((c) => {
       const value = typeof c === 'string' ? c : c.value || c._id || c.name;
       const label = typeof c === 'string' ? humanizeCategoryLabel(c) : humanizeCategoryLabel(c.label || c.name || c.value);
       return { value, label };
     });
+    if (categories.length) await idbSet(CATEGORIES_CACHE_KEY, categories);
+    return categories;
   } catch {
-    return [];
+    const cached = await idbGet(CATEGORIES_CACHE_KEY);
+    return Array.isArray(cached) ? cached : [];
   }
 };
 

@@ -8,8 +8,7 @@
  *    Nominatim como respaldo. Ambos usan datos de OpenStreetMap.
  *  - getTouristPlaces(): lugares turísticos reales de OpenStreetMap
  *    (miradores, cascadas, museos, monumentos, iglesias, parques...) vía
- *    Overpass API. Se guardan en localStorage para que sigan viéndose sin
- *    conexión (PWA).
+ *    Overpass API. Se guardan en IndexedDB para que sigan viéndose sin conexión.
  *
  * Datos © colaboradores de OpenStreetMap (ODbL). Hay que mostrar la
  * atribución en el mapa (ya se hace en las teselas).
@@ -104,6 +103,7 @@ export async function searchAddresses(query, { signal } = {}) {
 
 export const OSM_RADIUS_METERS = 15000;
 const CACHE_PREFIX = 'trave_osm_pois_v1:';
+const LATEST_CACHE_KEY = `${CACHE_PREFIX}latest`;
 const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 días
 
 const CATEGORY_LABELS = {
@@ -250,10 +250,16 @@ export async function getTouristPlaces({ lat, lng, radius = OSM_RADIUS_METERS, s
   if (!elements) {
     try {
       elements = await fetchOverpass(buildQuery(lat, lng, radius), signal);
-      await writeCache(key, elements);
+      if (elements.length) {
+        await Promise.all([
+          writeCache(key, elements),
+          writeCache(LATEST_CACHE_KEY, elements),
+        ]);
+      }
     } catch (err) {
       if (err?.name === 'AbortError') throw err;
-      elements = await readCache(key, { allowStale: true }); // sin red: usa lo último guardado
+      elements = await readCache(key, { allowStale: true });
+      if (!elements) elements = await readCache(LATEST_CACHE_KEY, { allowStale: true });
       if (!elements) throw err;
     }
   }
