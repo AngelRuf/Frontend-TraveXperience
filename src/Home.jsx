@@ -294,7 +294,7 @@ function Home() {
           onTabChange={(tab) => navigate('settings', { tab })} 
           onSignOut={handleSignOut}
         />
-        <div className="flex-1 pt-40 md:pl-64 md:pt-20 lg:pl-72">
+        <div className="min-w-0 flex-1 pt-40 md:pl-64 md:pt-20 lg:pl-72">
           {renderActiveTab()}
         </div>
       </div>
@@ -323,7 +323,7 @@ function Home() {
         />
       )}
       
-      <div className="flex-grow">
+      <div className="min-w-0 flex-grow">
         <div key={currentPage} className="animate-page-in">
           <Suspense fallback={<PageFallback />}>{renderPage()}</Suspense>
         </div>

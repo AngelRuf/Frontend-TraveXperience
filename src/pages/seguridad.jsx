@@ -41,21 +41,30 @@ function detectCurrentDevice() {
 }
 
 // Componente Toggle Moderno (reutilizado)
-function Toggle({ checked, onChange, disabled = false }) {
+function Toggle({ checked, onChange, label, disabled = false }) {
   return (
     <button
       type="button"
       onClick={onChange}
       disabled={disabled}
-      className={`w-12 h-6 rounded-full relative transition-colors duration-300 border-none cursor-pointer shrink-0 shadow-inner ${
-        checked ? 'bg-yellow-500' : 'bg-surface-container-highest'
-      } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+      role="switch"
+      aria-label={label}
+      aria-checked={checked}
+      className={`flex h-11 w-12 shrink-0 items-center justify-center border-none bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500 focus-visible:ring-offset-2 ${
+        disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+      }`}
     >
       <span
-        className={`absolute top-1 w-4 h-4 rounded-full transition-all duration-300 shadow-sm ${
-          checked ? 'left-[26px] bg-black' : 'left-1 bg-on-surface-variant'
+        className={`relative block h-7 w-12 rounded-full shadow-inner transition-colors duration-200 ${
+          checked ? 'bg-yellow-500' : 'bg-surface-container-highest'
         }`}
-      />
+      >
+        <span
+          className={`absolute left-1 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full shadow-sm transition-transform duration-200 ${
+            checked ? 'translate-x-5 bg-black' : 'translate-x-0 bg-on-surface-variant'
+          }`}
+        />
+      </span>
     </button>
   );
 }
@@ -456,7 +465,11 @@ function PrivacySecurity({ onNavigate, isSettingsTab = false }) {
                   <p className="text-xs text-on-surface-variant leading-relaxed">Permítenos analizar tu historial para sugerir rutas optimizadas en la Sierra Norte.</p>
                 </div>
               </div>
-              <Toggle checked={insightsEnabled} onChange={() => setInsightsEnabled(!insightsEnabled)} />
+              <Toggle
+                checked={insightsEnabled}
+                onChange={() => setInsightsEnabled(!insightsEnabled)}
+                label="Análisis de Viajes Personalizado"
+              />
             </div>
 
             <div className="w-full h-px bg-outline-variant/20" />
@@ -469,7 +482,11 @@ function PrivacySecurity({ onNavigate, isSettingsTab = false }) {
                   <p className="text-xs text-on-surface-variant leading-relaxed">Recibe actualizaciones exclusivas y funciones especiales de la plataforma.</p>
                 </div>
               </div>
-              <Toggle checked={marketingEnabled} onChange={() => setMarketingEnabled(!marketingEnabled)} />
+              <Toggle
+                checked={marketingEnabled}
+                onChange={() => setMarketingEnabled(!marketingEnabled)}
+                label="Preferencias de Marketing"
+              />
             </div>
 
             <div className="w-full h-px bg-outline-variant/20" />

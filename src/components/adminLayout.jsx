@@ -224,8 +224,8 @@ function AdminLayout({ activePage, onNavigate, children }) {
           </button>
         ))}
       </nav>
-      <main className="pt-36 md:pt-20 md:pl-64 flex-1 flex flex-col">
-        <div className="p-6 md:p-10 max-w-[1600px] mx-auto w-full flex-1">
+      <main className="min-w-0 pt-36 md:pt-20 md:pl-64 flex-1 flex flex-col">
+        <div className="min-w-0 p-6 md:p-10 max-w-[1600px] mx-auto w-full flex-1">
           {children}
         </div>
         <AdminFooter />

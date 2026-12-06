@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Header from '../components/header';
 import Footer from '../components/footer';
+import AvatarCropper from '../components/AvatarCropper.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useNotifications } from '../context/NotificationContext.jsx';
 import * as authService from '../services/authService';
@@ -147,12 +148,23 @@ function UserProfile({ onNavigate, isSettingsTab = false }) {
   const avatarInputRef = useRef(null);
   const cameraInputRef = useRef(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
+  const [avatarCropFile, setAvatarCropFile] = useState(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [avatarError, setAvatarError] = useState('');
 
+  useEffect(() => {
+    if (!avatarPreview) return undefined;
+    return () => URL.revokeObjectURL(avatarPreview);
+  }, [avatarPreview]);
+
+  useEffect(() => {
+    if (!avatarCropFile?.url) return undefined;
+    return () => URL.revokeObjectURL(avatarCropFile.url);
+  }, [avatarCropFile]);
+
   const handleAvatarClick = () => avatarInputRef.current?.click();
 
-  const handleAvatarChange = async (e) => {
+  const handleAvatarChange = (e) => {
     const file = e.target.files?.[0];
     e.target.value = ''; 
     if (!file) return;
@@ -167,6 +179,10 @@ function UserProfile({ onNavigate, isSettingsTab = false }) {
     }
 
     setAvatarError('');
+    setAvatarCropFile({ file, url: URL.createObjectURL(file) });
+  };
+
+  const handleAvatarCrop = async (file) => {
     const localUrl = URL.createObjectURL(file);
     setAvatarPreview(localUrl);
     setAvatarUploading(true);
@@ -180,11 +196,11 @@ function UserProfile({ onNavigate, isSettingsTab = false }) {
         icon: 'photo_camera',
         iconBg: 'bg-yellow-500/10 text-yellow-500',
       });
+      setAvatarPreview(null);
     } catch (err) {
-      setAvatarError(
-        err instanceof ApiError
-          ? err.message
-          : 'No pudimos subir la foto. Intenta de nuevo.'
+      setAvatarPreview(null);
+      throw new Error(
+        err instanceof ApiError ? err.message : 'No pudimos subir la foto. Intenta de nuevo.'
       );
     } finally {
       setAvatarUploading(false);
@@ -772,6 +788,14 @@ function UserProfile({ onNavigate, isSettingsTab = false }) {
       </form>
 
       {!isSettingsTab && <Footer />}
+      {avatarCropFile && (
+        <AvatarCropper
+          file={avatarCropFile.file}
+          imageUrl={avatarCropFile.url}
+          onCancel={() => setAvatarCropFile(null)}
+          onCrop={handleAvatarCrop}
+        />
+      )}
     </div>
   );
 }

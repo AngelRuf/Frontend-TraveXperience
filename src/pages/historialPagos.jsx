@@ -424,7 +424,10 @@ function PaymentsBilling({ onNavigate, isSettingsTab = false }) {
                   </div>
                   
                   <div className="relative z-10">
-                    <p className="font-mono text-lg tracking-[0.15em] mb-4">•••• •••• •••• {card.last4}</p>
+                    <p className="font-mono text-sm tracking-[0.06em] mb-4 sm:text-base sm:tracking-[0.1em] lg:text-lg lg:tracking-[0.15em] whitespace-nowrap">
+                      <span className="sm:hidden">•••• {card.last4}</span>
+                      <span className="hidden sm:inline">•••• •••• •••• {card.last4}</span>
+                    </p>
                     <div className="flex justify-between items-end">
                       <div>
                         <p className="text-[9px] text-on-surface-variant uppercase tracking-wider mb-0.5">Titular</p>
@@ -469,7 +472,10 @@ function PaymentsBilling({ onNavigate, isSettingsTab = false }) {
                   </div>
                   
                   <div className="relative z-10">
-                    <p className="font-mono text-lg tracking-[0.15em] text-on-surface-variant mb-4">•••• •••• •••• {card.last4}</p>
+                    <p className="font-mono text-sm tracking-[0.06em] text-on-surface-variant mb-4 sm:text-base sm:tracking-[0.1em] lg:text-lg lg:tracking-[0.15em] whitespace-nowrap">
+                      <span className="sm:hidden">•••• {card.last4}</span>
+                      <span className="hidden sm:inline">•••• •••• •••• {card.last4}</span>
+                    </p>
                     <div className="flex justify-between items-end">
                       <div>
                         <p className="text-[9px] text-on-surface-variant/70 uppercase tracking-wider mb-0.5">Titular</p>

@@ -154,7 +154,7 @@ function NearMeHome({ onNavigate }) {
         
         {/* --- Filtros --- */}
         <section className="w-full max-w-7xl mx-auto mb-6 md:mb-8">
-          <div className="flex items-center gap-3 py-2 overflow-x-auto no-scrollbar scrollbar-none snap-x">
+          <div className="flex flex-wrap items-center gap-3 py-2">
             {categories.map((cat) => (
               <button
                 key={cat.value}

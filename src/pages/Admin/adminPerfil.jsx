@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import AdminLayout from '../../components/adminLayout.jsx';
+import AvatarCropper from '../../components/AvatarCropper.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import * as authService from '../../services/authService';
 import { ApiError, resolveMediaUrl, bumpMediaCacheVersion } from '../../services/apiClient';
@@ -89,10 +90,21 @@ function AdminPerfil({ onNavigate }) {
   // fija de Unsplash y el <input type="file"> no tenía onChange. ---
   const avatarInputRef = useRef(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
+  const [avatarCropFile, setAvatarCropFile] = useState(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [avatarError, setAvatarError] = useState('');
 
-  const handleAvatarChange = async (e) => {
+  useEffect(() => {
+    if (!avatarPreview) return undefined;
+    return () => URL.revokeObjectURL(avatarPreview);
+  }, [avatarPreview]);
+
+  useEffect(() => {
+    if (!avatarCropFile?.url) return undefined;
+    return () => URL.revokeObjectURL(avatarCropFile.url);
+  }, [avatarCropFile]);
+
+  const handleAvatarChange = (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
@@ -107,6 +119,10 @@ function AdminPerfil({ onNavigate }) {
     }
 
     setAvatarError('');
+    setAvatarCropFile({ file, url: URL.createObjectURL(file) });
+  };
+
+  const handleAvatarCrop = async (file) => {
     const localUrl = URL.createObjectURL(file);
     setAvatarPreview(localUrl);
     setAvatarUploading(true);
@@ -114,8 +130,10 @@ function AdminPerfil({ onNavigate }) {
       await authService.updateAvatar(file);
       await refreshProfile();
       bumpMediaCacheVersion();
+      setAvatarPreview(null);
     } catch (err) {
-      setAvatarError(
+      setAvatarPreview(null);
+      throw new Error(
         err instanceof ApiError ? err.message : 'No pudimos subir la foto. Intenta de nuevo en un momento.'
       );
     } finally {
@@ -430,6 +448,14 @@ function AdminPerfil({ onNavigate }) {
         </div>
       </div>
 
+      {avatarCropFile && (
+        <AvatarCropper
+          file={avatarCropFile.file}
+          imageUrl={avatarCropFile.url}
+          onCancel={() => setAvatarCropFile(null)}
+          onCrop={handleAvatarCrop}
+        />
+      )}
     </AdminLayout>
   );
 }

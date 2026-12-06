@@ -411,15 +411,15 @@ function CheckoutForm({ onNavigate, hotel }) {
 
                   {/* Total Container */}
                   <div className="bg-surface-container border border-outline-variant/40 p-5 rounded-2xl mb-6">
-                    <div className="flex justify-between items-end">
+                    <div className="flex flex-col gap-3 min-w-0 sm:flex-row sm:justify-between sm:items-end">
                       <div>
                         <span className="text-lg font-black text-on-surface leading-none">Total</span>
                         <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mt-1">Impuestos incluidos</p>
                       </div>
-                      <div className="text-right">
-                        <span className="text-3xl font-black text-yellow-500 drop-shadow-sm">
+                      <div className="min-w-0 text-left sm:text-right">
+                        <span className="text-2xl sm:text-3xl font-black text-yellow-500 drop-shadow-sm break-words">
                           ${total.toLocaleString('es-MX', { minimumFractionDigits: 2 })} 
-                          <span className="text-sm font-bold text-on-surface ml-1">MXN</span>
+                          <span className="text-xs sm:text-sm font-bold text-on-surface ml-1">MXN</span>
                         </span>
                       </div>
                     </div>

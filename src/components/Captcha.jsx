@@ -50,7 +50,7 @@ function Captcha({ onVerify, resetSignal }) {
 
   return (
     <div
-      className={`flex items-center gap-3 rounded-xl border border-solid px-4 py-3 transition-colors ${
+      className={`flex w-full min-w-0 flex-col gap-3 rounded-xl border border-solid px-3 py-3 transition-colors sm:flex-row sm:items-center sm:px-4 ${
         status === 'ok'
           ? 'border-green-500/60 bg-green-500/5'
           : status === 'error'
@@ -58,29 +58,34 @@ function Captcha({ onVerify, resetSignal }) {
           : 'border-outline-variant bg-surface-container-lowest'
       }`}
     >
-      <span className="material-symbols-outlined text-on-surface-variant text-[20px]">shield_person</span>
-      <label htmlFor="captcha-answer" className="text-sm font-semibold text-on-surface whitespace-nowrap">
-        Verifica que eres humano: {challenge.a} {challenge.op} {challenge.b} =
-      </label>
-      <input
-        id="captcha-answer"
-        type="text"
-        inputMode="numeric"
-        value={value}
-        onChange={handleChange}
-        className="w-16 text-center bg-transparent border-b-2 border-solid border-outline-variant focus:border-primary outline-none text-sm font-bold text-on-surface py-1"
-        aria-label="Respuesta de verificación"
-      />
-      {status === 'ok' && <span className="material-symbols-outlined text-green-600 text-[20px]">check_circle</span>}
-      {status === 'error' && <span className="material-symbols-outlined text-error text-[20px]">cancel</span>}
-      <button
-        type="button"
-        onClick={refresh}
-        title="Generar otro reto"
-        className="text-on-surface-variant/60 dark:text-slate-400 hover:text-primary dark:hover:text-white dark:hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all duration-300 cursor-pointer bg-transparent border-none p-1"
-      >
-        <span className="material-symbols-outlined text-[18px]">refresh</span>
-      </button>
+      <div className="flex min-w-0 items-center gap-2 sm:flex-1">
+        <span className="material-symbols-outlined shrink-0 text-[20px] text-on-surface-variant">shield_person</span>
+        <label htmlFor="captcha-answer" className="min-w-0 text-xs font-semibold leading-snug text-on-surface sm:text-sm sm:whitespace-nowrap">
+          Verifica que eres humano: {challenge.a} {challenge.op} {challenge.b} =
+        </label>
+      </div>
+      <div className="flex items-center gap-2 pl-7 sm:pl-0">
+        <input
+          id="captcha-answer"
+          type="text"
+          inputMode="numeric"
+          value={value}
+          onChange={handleChange}
+          className="w-16 shrink-0 border-b-2 border-solid border-outline-variant bg-transparent py-1 text-center text-sm font-bold text-on-surface outline-none focus:border-primary"
+          aria-label="Respuesta de verificación"
+        />
+        {status === 'ok' && <span className="material-symbols-outlined shrink-0 text-[20px] text-green-600">check_circle</span>}
+        {status === 'error' && <span className="material-symbols-outlined shrink-0 text-[20px] text-error">cancel</span>}
+        <button
+          type="button"
+          onClick={refresh}
+          title="Generar otro reto"
+          aria-label="Generar otro reto de verificación"
+          className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-none bg-transparent p-0 text-on-surface-variant/60 transition-colors hover:text-primary dark:text-slate-400 dark:hover:text-white sm:ml-0"
+        >
+          <span className="material-symbols-outlined text-[18px]">refresh</span>
+        </button>
+      </div>
     </div>
   );
 }

@@ -633,7 +633,10 @@ function AdminPagos({ onNavigate }) {
                         </button>
                       </div>
                     </div>
-                    <p className="text-xl font-mono tracking-widest text-on-surface mb-4">•••• •••• •••• {card.last4}</p>
+                    <p className="text-base sm:text-lg font-mono tracking-[0.08em] sm:tracking-widest text-on-surface mb-4 whitespace-nowrap">
+                      <span className="sm:hidden">•••• {card.last4}</span>
+                      <span className="hidden sm:inline">•••• •••• •••• {card.last4}</span>
+                    </p>
                     <div className="flex justify-between items-end">
                       <div>
                         <p className="text-[9px] text-on-surface-variant uppercase tracking-wider mb-0.5">Expira</p>
@@ -663,7 +666,10 @@ function AdminPagos({ onNavigate }) {
                         </button>
                       </div>
                     </div>
-                    <p className="text-xl font-mono tracking-widest text-on-surface-variant mb-4">•••• •••• •••• {card.last4}</p>
+                    <p className="text-base sm:text-lg font-mono tracking-[0.08em] sm:tracking-widest text-on-surface-variant mb-4 whitespace-nowrap">
+                      <span className="sm:hidden">•••• {card.last4}</span>
+                      <span className="hidden sm:inline">•••• •••• •••• {card.last4}</span>
+                    </p>
                     <div className="flex justify-between items-end">
                       <div>
                         <p className="text-[9px] text-on-surface-variant uppercase tracking-wider mb-0.5">Expira</p>
