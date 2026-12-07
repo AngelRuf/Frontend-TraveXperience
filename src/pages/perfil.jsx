@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Header from '../components/header';
 import Footer from '../components/footer';
 import AvatarCropper from '../components/AvatarCropper.jsx';
+import AvatarSourceSheet from '../components/AvatarSourceSheet.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useNotifications } from '../context/NotificationContext.jsx';
 import * as authService from '../services/authService';
@@ -147,6 +148,7 @@ function UserProfile({ onNavigate, isSettingsTab = false }) {
 
   const avatarInputRef = useRef(null);
   const cameraInputRef = useRef(null);
+  const [avatarSourceOpen, setAvatarSourceOpen] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [avatarCropFile, setAvatarCropFile] = useState(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
@@ -162,7 +164,15 @@ function UserProfile({ onNavigate, isSettingsTab = false }) {
     return () => URL.revokeObjectURL(avatarCropFile.url);
   }, [avatarCropFile]);
 
-  const handleAvatarClick = () => avatarInputRef.current?.click();
+  const handleAvatarClick = () => setAvatarSourceOpen(true);
+  const openAvatarGallery = () => {
+    setAvatarSourceOpen(false);
+    avatarInputRef.current?.click();
+  };
+  const openAvatarCamera = () => {
+    setAvatarSourceOpen(false);
+    cameraInputRef.current?.click();
+  };
 
   const handleAvatarChange = (e) => {
     const file = e.target.files?.[0];
@@ -394,12 +404,12 @@ function UserProfile({ onNavigate, isSettingsTab = false }) {
             <input ref={cameraInputRef} type="file" accept="image/*" capture="user" className="hidden" onChange={handleAvatarChange} />
             <button
               type="button"
-              onClick={() => cameraInputRef.current?.click()}
+              onClick={handleAvatarClick}
               disabled={avatarUploading}
               className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold text-on-surface-variant hover:text-yellow-500 bg-transparent border-none cursor-pointer disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-[16px]">photo_camera</span>
-              Tomar foto
+              Cambiar foto
             </button>
             {avatarError && <p className="text-xs font-bold text-error mb-3">{avatarError}</p>}
             <h3 className="text-xl font-bold text-on-surface mb-1">{formData.fullName || 'Viajero Anónimo'}</h3>
@@ -788,6 +798,13 @@ function UserProfile({ onNavigate, isSettingsTab = false }) {
       </form>
 
       {!isSettingsTab && <Footer />}
+      <AvatarSourceSheet
+        isOpen={avatarSourceOpen}
+        onClose={() => setAvatarSourceOpen(false)}
+        onCamera={openAvatarCamera}
+        onGallery={openAvatarGallery}
+        uploading={avatarUploading}
+      />
       {avatarCropFile && (
         <AvatarCropper
           file={avatarCropFile.file}

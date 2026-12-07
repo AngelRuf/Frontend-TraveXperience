@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import AdminLayout from '../../components/adminLayout.jsx';
 import AvatarCropper from '../../components/AvatarCropper.jsx';
+import AvatarSourceSheet from '../../components/AvatarSourceSheet.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import * as authService from '../../services/authService';
 import { ApiError, resolveMediaUrl, bumpMediaCacheVersion } from '../../services/apiClient';
@@ -89,6 +90,8 @@ function AdminPerfil({ onNavigate }) {
   // de usuario (PUT /auth/profile/avatar, multipart). Antes acá era una URL
   // fija de Unsplash y el <input type="file"> no tenía onChange. ---
   const avatarInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
+  const [avatarSourceOpen, setAvatarSourceOpen] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [avatarCropFile, setAvatarCropFile] = useState(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
@@ -120,6 +123,15 @@ function AdminPerfil({ onNavigate }) {
 
     setAvatarError('');
     setAvatarCropFile({ file, url: URL.createObjectURL(file) });
+  };
+
+  const openAvatarGallery = () => {
+    setAvatarSourceOpen(false);
+    avatarInputRef.current?.click();
+  };
+  const openAvatarCamera = () => {
+    setAvatarSourceOpen(false);
+    cameraInputRef.current?.click();
   };
 
   const handleAvatarCrop = async (file) => {
@@ -253,21 +265,29 @@ function AdminPerfil({ onNavigate }) {
               )}
               <button
                 type="button"
-                onClick={() => avatarInputRef.current?.click()}
+                onClick={() => setAvatarSourceOpen(true)}
                 className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center cursor-pointer border-2 border-solid border-surface"
                 title="Cambiar foto de perfil"
               >
                 <span className="material-symbols-outlined text-[16px]">
                   {avatarUploading ? 'progress_activity' : 'photo_camera'}
                 </span>
-                <input
-                  ref={avatarInputRef}
-                  type="file"
-                  className="hidden"
-                  accept="image/png, image/jpeg"
-                  onChange={handleAvatarChange}
-                />
               </button>
+              <input
+                ref={avatarInputRef}
+                type="file"
+                className="hidden"
+                accept="image/png, image/jpeg"
+                onChange={handleAvatarChange}
+              />
+              <input
+                ref={cameraInputRef}
+                type="file"
+                className="hidden"
+                accept="image/*"
+                capture="user"
+                onChange={handleAvatarChange}
+              />
             </div>
             {avatarError && <p className="text-[11px] font-semibold text-error mb-2">{avatarError}</p>}
             <h3 className="text-lg font-bold text-on-surface">{values.fullName || user?.email || 'Sin nombre'}</h3>
@@ -456,6 +476,13 @@ function AdminPerfil({ onNavigate }) {
           onCrop={handleAvatarCrop}
         />
       )}
+      <AvatarSourceSheet
+        isOpen={avatarSourceOpen}
+        onClose={() => setAvatarSourceOpen(false)}
+        onCamera={openAvatarCamera}
+        onGallery={openAvatarGallery}
+        uploading={avatarUploading}
+      />
     </AdminLayout>
   );
 }
