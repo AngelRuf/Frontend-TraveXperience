@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import useModalScrollLock from '../hooks/useModalScrollLock.jsx';
 
 function AvatarSourceSheet({ isOpen, onClose, onCamera, onGallery, uploading = false }) {
@@ -6,7 +7,7 @@ function AvatarSourceSheet({ isOpen, onClose, onCamera, onGallery, uploading = f
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[130] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
       role="presentation"
@@ -56,7 +57,8 @@ function AvatarSourceSheet({ isOpen, onClose, onCamera, onGallery, uploading = f
           </button>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body
   );
 }
 

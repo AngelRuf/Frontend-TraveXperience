@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import useModalScrollLock from '../hooks/useModalScrollLock.jsx';
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
@@ -101,7 +102,7 @@ function AvatarCropper({ file, imageUrl, onCancel, onCrop }) {
     }
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm" role="presentation">
       <section
         className="my-auto w-full max-w-md rounded-3xl border border-outline-variant/30 bg-surface p-5 shadow-2xl sm:p-7"
@@ -196,7 +197,8 @@ function AvatarCropper({ file, imageUrl, onCancel, onCrop }) {
           </button>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body
   );
 }
 
