@@ -52,8 +52,10 @@ function Header({ isLoggedIn = false, onNavigate, currentPage = 'landing', curre
             className="flex shrink-0 items-center gap-2 cursor-pointer selection:bg-transparent"
           >
             <img 
-              src="/LogoTrave.png"
+              src="/LogoTrave-96.png"
               alt="TraveXperience" 
+              width="48"
+              height="48"
               className="h-10 w-10 md:h-12 md:w-12 object-contain"
             />
             <span className="hidden sm:inline whitespace-nowrap font-display-lg text-base md:text-lg font-black text-white tracking-tighter">

@@ -6,11 +6,11 @@ function LandingPage({ onNavigate }) {
       <main className="pt-20 flex-grow flex flex-col">
         
         {/* Hero Section */}
-        <section className="relative min-h-[921px] flex items-center overflow-hidden">
+        <section className="relative min-h-[680px] lg:min-h-[760px] flex items-center overflow-hidden">
           <div className="absolute inset-0 z-0">
             <div
               className="w-full h-full bg-cover bg-center scale-105 animate-[pulse_10s_infinite_alternate]"
-              style={{ backgroundImage: "url('/xicotepec.png')" }}
+              style={{ backgroundImage: "url('/xicotepec-1200.jpg')" }}
             />
 
             {/* Overlay fijo para ambos temas */}
@@ -78,7 +78,7 @@ function LandingPage({ onNavigate }) {
                 <div className="relative rounded-2xl overflow-hidden shadow-2xl group">
                   <div 
                     className="aspect-video bg-cover bg-center transition-transform duration-700 group-hover:scale-110" 
-                    style={{ backgroundImage: `url('https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=800&q=80')` }}
+                    style={{ backgroundImage: "url('/xicotepec-1200.jpg')" }}
                   ></div>
                   <div className="absolute inset-0 bg-primary/10 group-hover:bg-transparent transition-colors"></div>
                 </div>
