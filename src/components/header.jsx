@@ -9,6 +9,8 @@ function Header({ isLoggedIn = false, onNavigate, currentPage = 'landing', curre
   const { unreadCount } = useNotifications();
   const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = React.useState('');
+  const avatarUrl = user?.avatar ? resolveMediaUrl(user.avatar) : '';
 
   const handleLogoClick = () => {
     setMobileMenuOpen(false);
@@ -177,11 +179,12 @@ function Header({ isLoggedIn = false, onNavigate, currentPage = 'landing', curre
                 `}
                 title="Perfil"
               >
-                {user?.avatar ? (
+                {avatarUrl && avatarUrl !== failedAvatarUrl ? (
                   <img 
                     alt={user?.fullName || 'Perfil'} 
                     className="w-full h-full object-cover" 
-                    src={resolveMediaUrl(user.avatar)} 
+                    src={avatarUrl}
+                    onError={() => setFailedAvatarUrl(avatarUrl)}
                   />
                 ) : (
                   <span className="text-white font-black text-lg uppercase">

@@ -10,6 +10,10 @@ export default function PWAStatus() {
   const [dismissed, setDismissed] = useState(false);
   const [synced, setSynced] = useState(0);
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
+  const [isAuthPage, setIsAuthPage] = useState(() => {
+    const route = window.location.hash.slice(1).split('?')[0];
+    return ['login', 'register', 'forgot-password', 'reset-password'].includes(route);
+  });
 
   useEffect(() => {
     const onBeforeInstall = (e) => {
@@ -19,6 +23,10 @@ export default function PWAStatus() {
     const onInstalled = () => setInstallEvent(null);
     const goOnline = () => setOnline(true);
     const goOffline = () => setOnline(false);
+    const updateAuthPage = () => {
+      const route = window.location.hash.slice(1).split('?')[0];
+      setIsAuthPage(['login', 'register', 'forgot-password', 'reset-password'].includes(route));
+    };
 
     // El Service Worker avisa cuando reenvió cambios hechos sin conexión (Background Sync).
     const onSwMessage = (e) => {
@@ -33,12 +41,14 @@ export default function PWAStatus() {
     window.addEventListener('appinstalled', onInstalled);
     window.addEventListener('online', goOnline);
     window.addEventListener('offline', goOffline);
+    window.addEventListener('hashchange', updateAuthPage);
     return () => {
       navigator.serviceWorker?.removeEventListener('message', onSwMessage);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onInstalled);
       window.removeEventListener('online', goOnline);
       window.removeEventListener('offline', goOffline);
+      window.removeEventListener('hashchange', updateAuthPage);
     };
   }, []);
 
@@ -69,7 +79,7 @@ export default function PWAStatus() {
         </div>
       )}
 
-      {installEvent && !dismissed && (
+      {installEvent && !dismissed && !isAuthPage && (
         <div className={`fixed left-1/2 z-[3000] flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest/90 py-2 pl-3 pr-2 shadow-2xl backdrop-blur-xl ${online ? 'bottom-5' : 'bottom-20'}`}>
           <span className="material-symbols-outlined text-yellow-500">install_mobile</span>
           <span className="text-[11px] sm:text-xs font-bold text-on-surface">Instala TraveXperience</span>

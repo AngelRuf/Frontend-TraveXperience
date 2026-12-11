@@ -50,7 +50,7 @@ function Captcha({ onVerify, resetSignal }) {
 
   return (
     <div
-      className={`flex w-full min-w-0 flex-col gap-3 rounded-xl border border-solid px-3 py-3 transition-colors sm:flex-row sm:items-center sm:px-4 ${
+      className={`flex w-full min-w-0 flex-col gap-3 rounded-xl border border-solid px-3 py-3 transition-colors sm:px-4 ${
         status === 'ok'
           ? 'border-green-500/60 bg-green-500/5'
           : status === 'error'
@@ -58,13 +58,16 @@ function Captcha({ onVerify, resetSignal }) {
           : 'border-outline-variant bg-surface-container-lowest'
       }`}
     >
-      <div className="flex min-w-0 items-center gap-2 sm:flex-1">
+      <div className="flex min-w-0 items-center gap-2">
         <span className="material-symbols-outlined shrink-0 text-[20px] text-on-surface-variant">shield_person</span>
-        <label htmlFor="captcha-answer" className="min-w-0 text-xs font-semibold leading-snug text-on-surface sm:text-sm sm:whitespace-nowrap">
-          Verifica que eres humano: {challenge.a} {challenge.op} {challenge.b} =
-        </label>
+        <span className="min-w-0 text-xs font-semibold leading-snug text-on-surface sm:text-sm">
+          Verifica que eres humano
+        </span>
       </div>
-      <div className="flex items-center gap-2 pl-7 sm:pl-0">
+      <div className="flex items-center gap-2 pl-7">
+        <label htmlFor="captcha-answer" className="text-sm font-semibold leading-snug text-on-surface">
+          {challenge.a} {challenge.op} {challenge.b} =
+        </label>
         <input
           id="captcha-answer"
           type="text"
